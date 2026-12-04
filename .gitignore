@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.env
+.env.*
+*.safetensors
+*.pt
+*.gguf
+*.bin
+/raw/
+/logs/

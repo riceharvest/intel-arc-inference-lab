@@ -1,0 +1,8 @@
+cff-version: 1.2.0
+message: "If this lab informed your work, please cite this repository and the underlying measurement or upstream issue."
+title: "Intel Arc Pro Inference Lab"
+authors:
+  - family-names: Miller
+    given-names: Byron
+repository-code: https://github.com/supernovae/intel-arc-inference-lab
+license: MIT

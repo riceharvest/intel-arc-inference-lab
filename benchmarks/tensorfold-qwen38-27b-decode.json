@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "id": "tensorfold-qwen38-27b-decode",
+  "evidence": "source-backed",
+  "workload": "Qwen3.8-27B plain decode",
+  "hardware": "Threadripper, 4 Intel Arc Pro B70 Xe2 cards, 32 GB per GPU",
+  "protocol": "TensorFold author's reported single-stream plain decode at TP1, TP2, and TP4. See source for model revision, topology and quantization.",
+  "sources": [
+    "https://github.com/ashhart/TensorFold/issues/3583"
+  ],
+  "limitations": [
+    "Workstation measurements reported by the proposal author; not an independent reproduction.",
+    "Decode is not prefill or concurrent service throughput."
+  ],
+  "metrics": [
+    {
+      "name": "decode",
+      "config": "TP1",
+      "value": 34.0,
+      "unit": "tok/s"
+    },
+    {
+      "name": "decode",
+      "config": "TP2",
+      "value": 56.3,
+      "unit": "tok/s"
+    },
+    {
+      "name": "decode",
+      "config": "TP4",
+      "value": 76.0,
+      "unit": "tok/s"
+    }
+  ]
+}

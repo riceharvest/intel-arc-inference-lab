@@ -1,0 +1,34 @@
+name: Benchmark, reproduction, or upstream link
+description: Report a measured run, a failure, or an independently reproduced result.
+title: "[B70] "
+body:
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Evidence type
+      options:
+        - New measurement
+        - Independent reproduction
+        - Failure or regression
+        - Upstream fix or resource
+    validations:
+      required: true
+  - type: textarea
+    id: stack
+    attributes:
+      label: Hardware and exact stack
+      description: GPU count/model, PCIe topology, OS/kernel, firmware, driver/runtime and workload revision. Redact identifiers and credentials.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: How to reproduce and what happened
+      description: Include exact settings, measurement interval, command, outcome, and links to public sanitized logs. Describe expected behavior if this is a failure.
+    validations:
+      required: true
+  - type: textarea
+    id: caveats
+    attributes:
+      label: What was not checked?
+      description: Note missing metadata, untested configurations, local branches, or workload limits.

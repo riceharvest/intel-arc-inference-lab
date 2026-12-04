@@ -1,0 +1,11 @@
+name: Benchmark receipts
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - run: python3 tools/receipt.py check
+      - run: python3 -m unittest discover -s tools -p 'test_*.py'

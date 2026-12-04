@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "id": "tensorfold-qwen27b-p2p-allgather",
+  "evidence": "source-backed",
+  "workload": "TensorFold 40 MB AllGather and 32K Qwen3.8-27B prefill",
+  "hardware": "4 Intel Arc Pro B70, 32 GB per GPU, Linux PCIe Gen5 P2P",
+  "protocol": "PR author A/B/A: base 023cbfd28 and candidate 96012ec2b. Model is GPTQ Int4 sym G128, TP4, code prompt of 32,768 tokens.",
+  "sources": [
+    "https://github.com/ashhart/TensorFold/pull/5686"
+  ],
+  "limitations": [
+    "Collective bus bandwidth is not model throughput.",
+    "Author's Linux run; other backends not tested in this receipt.",
+    "Decode was effectively unchanged in the paired model check."
+  ],
+  "metrics": [
+    {
+      "name": "allgather-busbw",
+      "config": "TP4 40 MB control-1",
+      "value": 26.91,
+      "unit": "GB/s"
+    },
+    {
+      "name": "allgather-busbw",
+      "config": "TP4 40 MB candidate",
+      "value": 37.06,
+      "unit": "GB/s"
+    },
+    {
+      "name": "allgather-busbw",
+      "config": "TP4 40 MB control-2",
+      "value": 26.91,
+      "unit": "GB/s"
+    },
+    {
+      "name": "prefill",
+      "config": "TP4 32K control-1",
+      "value": 3494,
+      "unit": "tok/s"
+    },
+    {
+      "name": "prefill",
+      "config": "TP4 32K candidate",
+      "value": 3722,
+      "unit": "tok/s"
+    },
+    {
+      "name": "prefill",
+      "config": "TP4 32K control-2",
+      "value": 3487,
+      "unit": "tok/s"
+    }
+  ]
+}

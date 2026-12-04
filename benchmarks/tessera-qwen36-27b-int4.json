@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "id": "tessera-qwen36-27b-int4",
+  "evidence": "source-backed",
+  "workload": "Tessera Xe2 kernel route Qwen3.6-27B int4_g32",
+  "hardware": "4 Intel Arc Pro B70, 32 GB per GPU",
+  "protocol": "Author's hardware proof card at 60e895d4 with #1622 and #1624; batch 1, greedy 128 generated tokens, warm measurements, graph enabled. TP4, 512- and 4096-token prompts.",
+  "sources": [
+    "https://github.com/kindlingai/tessera/pull/1623"
+  ],
+  "limitations": [
+    "Measured points for this kernel path, not an engine-to-engine comparison.",
+    "Do not combine this row with generic OpenCL numbers at different prompt lengths."
+  ],
+  "metrics": [
+    {
+      "name": "ttft",
+      "config": "TP4 512-token prompt",
+      "value": 364.8,
+      "unit": "ms"
+    },
+    {
+      "name": "ttft",
+      "config": "TP4 4096-token prompt",
+      "value": 2351.2,
+      "unit": "ms"
+    },
+    {
+      "name": "decode",
+      "config": "TP4 short prompt",
+      "value": 57.71,
+      "unit": "tok/s"
+    },
+    {
+      "name": "decode",
+      "config": "TP4 4096-token prompt",
+      "value": 55.03,
+      "unit": "tok/s"
+    }
+  ]
+}
