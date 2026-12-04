@@ -32,6 +32,8 @@ This is a navigation index, not a duplicate bug tracker. Confirm current status 
 
 - [SergiioB's Intel Arc Pro B70 Inference Cookbook](https://github.com/SergiioB/intel-arc-pro-b70-inference-cookbook): engine and model-specific recipes for B60/B70, including vLLM, EXL3 and TensorFold. Community data, not a replication of this lab's tests.
 - [Steve Seguin's B70 Optimization Lab](https://github.com/steveseguin/b70-optimization-lab): additional inference recipes and tuning on Arc/XPU.
+- [Independent SGLang Flash Next work on four B70s](https://github.com/wu1ff/B70-LLM-Controller/blob/main/model-packs/Qwen3.8-Flash-Next-SGLang/EVIDENCE.md): wu1ff's patches, tuning notes and run receipts for W4A16 with DFlash2. It is a separate workload and configuration, not a comparable TensorFold/Tessera result.
+- [SGLang Intel XPU roadmap](https://github.com/sgl-project/sglang/issues/44674): tracks initial Crescent Island enablement and separates operator-level measurements from end-to-end serving performance.
 - [Intel Compute Runtime](https://github.com/intel/compute-runtime) and [Level Zero conformance tests](https://github.com/oneapi-src/level-zero-tests): go here for runtime changes and generic conformance rather than training/application results.
 
 When reporting a possible upstream defect, capture a minimal public reproducer and a known-good baseline. Separate a runtime failure from a model-format or engine regression, link a device-level test if it fails outside the engine, and record whether the same workload works on one rank. Remove private machine names, credentials, prompts and filesystem paths before attaching logs.
