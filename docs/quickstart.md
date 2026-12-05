@@ -1,8 +1,8 @@
-# First run: Intel Arc Pro B70 on Linux
+# Your first request on Intel Arc Pro B70
 
 [Back to the lab](../README.md)
 
-Start with one visible GPU, one stream, greedy generation, and a short context. Enable tensor parallelism, drafting and prompt-cache experiments only after this baseline works. These instructions target native Linux and the Xe/Level Zero path, not Windows or WSL.
+Start with one GPU, one short prompt and greedy generation. Once that works, you’ll have an answer to compare against when you add cards, drafting or a prefix cache. I use native Linux with the Xe driver and Level Zero.
 
 ## 1. Inventory before changing the stack
 
@@ -28,7 +28,7 @@ zig build xpu-native -Doptimize=ReleaseFast -Dngen-include="$NGEN_INCLUDE"
 zig-out/xpu/bin/tensorfold-native serve --help
 ```
 
-Choose a [qualified Qwen3.8-27B checkpoint and revision](https://github.com/ashhart/TensorFold/blob/main/docs/xpu/RECIPE-qwen38-27b-b70.md) rather than a similarly named quantization. After downloading the approved model files yourself, point `MODEL_DIR` at that local snapshot and start the pinned XPU binary:
+Choose a [qualified Qwen3.8-27B checkpoint and revision](https://github.com/ashhart/TensorFold/blob/main/docs/xpu/RECIPE-qwen38-27b-b70.md) rather than a similarly named quantization. Download that snapshot to local NVMe, point `MODEL_DIR` at it and start the XPU server.
 
 ```sh
 zig-out/xpu/bin/tensorfold-native serve "$MODEL_DIR" \
@@ -41,7 +41,7 @@ From a second terminal, check that the server lists your model:
 curl --fail --silent --show-error http://127.0.0.1:8081/v1/models
 ```
 
-Substitute the returned model ID for `MODEL_ID` below. The smoke test is a locally bound API check, not a speed or quality benchmark:
+Substitute the returned model ID for `MODEL_ID` and send a short prompt.
 
 ```sh
 curl --fail --silent --show-error http://127.0.0.1:8081/v1/chat/completions \
@@ -59,7 +59,11 @@ Start at the [upstream source and package instructions](https://github.com/kindl
 TESSERA_REQUIRE_GPU=intel cargo nextest run -p tessera-intel-linear --features tessera-run/intel
 ```
 
-A device test that reports a skip is not a pass. To investigate multi-GPU support, use the [collective soak and served parity notes](https://github.com/kindlingai/tessera/pull/1624) for the pinned revision. Record whether the run used GPU P2P or a host transport before publishing performance.
+Look for a completed Intel device test in the output. To investigate multi-GPU support, use the [collective soak and served parity notes](https://github.com/kindlingai/tessera/pull/1624) for the pinned revision. Record whether the run used GPU P2P or a host transport before publishing performance.
+
+## Trying vLLM
+
+I’m working on vLLM on Arc too. Select **Intel XPU** in the vLLM installation guide to find the matching runtime and kernel requirements. If you already have a model serving on B70, I’d love the model revision, vLLM commit and command so we can run the same prompt on both machines. [vLLM GPU installation](https://docs.vllm.ai/en/latest/getting_started/installation/gpu/#intel-xpu) · [Share your setup](https://github.com/supernovae/intel-arc-inference-lab/issues/new?template=measurement.yml)
 
 ## Quick troubleshooting
 
@@ -69,6 +73,6 @@ A device test that reports a skip is not a pass. To investigate multi-GPU suppor
 | Model opens but will not admit a request | Weights, KV cache and recurrent state, scratch memory, drafter, cache and streams all compete for per-device memory. Retry a smaller context and one stream. |
 | TP is slower than one card | Check collective fallback, slot widths, rank placement, payload size and the baseline's exact workload. That result is worth keeping. |
 | Performance changed after reinstall | Recover the effective engine/model/driver versions and clock/power envelope before attributing the change to a kernel. |
-| Output changes across settings | Verify tokenizer, quantization, sampling and seeds. Use fixed greedy token-ID parity within one engine before performance comparisons. Do not promise parity across engines or quantizations. |
+| Output changes across settings | Verify tokenizer, quantization, sampling and seeds. Use fixed greedy token-ID parity within one engine before performance comparisons. Include both revisions when reporting a mismatch. |
 
 Once one request succeeds, follow the [benchmark protocol](benchmarks.md).

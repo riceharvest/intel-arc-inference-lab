@@ -1,11 +1,11 @@
 name: Benchmark, reproduction, or upstream link
-description: Report a measured run, a failure, or an independently reproduced result.
-title: "[B70] "
+description: Share a run from your Arc, a slowdown, or a patch others can try.
+title: "[Arc] "
 body:
   - type: dropdown
     id: kind
     attributes:
-      label: Evidence type
+      label: What are you sharing?
       options:
         - New measurement
         - Independent reproduction
@@ -16,7 +16,7 @@ body:
   - type: textarea
     id: stack
     attributes:
-      label: Hardware and exact stack
+      label: What did you run it on?
       description: GPU count/model, PCIe topology, OS/kernel, firmware, driver/runtime and workload revision. Redact identifiers and credentials.
     validations:
       required: true
@@ -30,5 +30,5 @@ body:
   - type: textarea
     id: caveats
     attributes:
-      label: What was not checked?
+      label: Anything else we should know?
       description: Note missing metadata, untested configurations, local branches, or workload limits.

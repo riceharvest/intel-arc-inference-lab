@@ -1,36 +1,28 @@
-# Contributing to the Intel Arc Pro Inference Lab
+# Come run something on Arc
 
-A failed run with a specific version, command, and error is as useful as a fast
-run. Prefer a small reproducible report over a screenshot or a headline number.
+Have a B70 in a different slot layout? A B60 that fits a smaller model? An engine that gives up halfway through a prompt? I’d love to hear about it. A single run and the command you used are enough to start a conversation. [Share a run](https://github.com/supernovae/intel-arc-inference-lab/issues/new?template=measurement.yml) · [Talk through an engine port with Byron](https://x.com/byron_miller)
 
-1. Search existing reports. When an upstream issue exists, link it rather
-   than duplicating the issue or speaking for its maintainer.
-2. Record board model and memory per device, count, PCIe link and topology,
-   host OS/kernel, driver and user-space runtime versions, workload revision,
-   exact command, and what you expected. Note display or power limits when
-   relevant. Mark missing facts as unknown; do not infer a transport path.
-3. Record correctness/recovery alongside performance. Include warmup, timed
-   sampling, workload boundaries and units. Compare only matched runs.
-4. Keep licensed weights, secrets, customer data, usernames, private hosts,
-   network identifiers and raw logs out of the repository. Prefer a sanitized
-   minimal excerpt and an upstream link. Third-party content retains its
-   own license and attribution.
+## Help someone else repeat your run
 
-## Add a benchmark receipt
+- Tell us which cards you used, how many, their memory, and how they connect. Include the OS, kernel, driver, compute runtime, engine commit, model revision and quant. If you set a power limit, include it.
+- Paste the command and say what you expected. For a slowdown, the same prompt on the last fast build makes a great comparison. For a crash, share the shortest excerpt that shows the error. Remove private prompts, hostnames and credentials.
+- For a timing, include prompt and output lengths, whether the prompt was cached, warmups, repetitions and how many requests ran together. Say when you started and stopped the clock. For a kernel change, check the generated tokens against your baseline.
+- If you already have an upstream issue or PR, link it. Keep model weights with their publisher. For a security report, use the affected project’s private reporting channel.
 
-Copy the shape of a JSON file in [benchmarks/](benchmarks/), use a descriptive
-filename and matching ID, and list the exact measurement scope and limitations.
-Use `source-backed` for a faithful summary of a public first-party result,
-`local-measurement` for a new checked run with public evidence, or
-`independent-reproduction` for a separately run comparison. The validator
-checks the shape of the catalog, not the truth of a speed claim.
+## Add a result to the catalog
+
+Copy a similar JSON file from [benchmarks/](benchmarks/). Give the filename and `id` the same stem. Link the public evidence and describe the workload, units and anything that affected the run.
+
+| Use this evidence type | When |
+| --- | --- |
+| `local-measurement` | You’re sharing a new run with public evidence. |
+| `independent-reproduction` | You repeated someone else’s comparison. |
+| `source-backed` | You’re adding a measurement from an existing public report. |
+
+Run these checks before opening your pull request. The CSV command also lets you see how your result will appear alongside the others.
 
 ```sh
 python3 tools/receipt.py check
 python3 tools/receipt.py csv
 python3 -m unittest discover -s tools -p 'test_*.py'
 ```
-
-This is an independent lab, not a vendor support channel. For security-sensitive
-findings, don't open a public issue here; use the affected upstream project's
-responsible disclosure channel.

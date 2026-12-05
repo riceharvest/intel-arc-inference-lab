@@ -1,23 +1,11 @@
-# Hardware validation collaboration
+# Let’s put your hardware to work
 
-This independent lab publishes concrete evidence for prefill/decode, quantization, PCIe scaling, and kernel correctness. A useful
-collaboration is one a maintainer can reproduce: a specified environment,
-sanitized output, and clear caveats, with upstream links and fixes tracked here.
+I have four Arc Pro B70s on PCIe. If you maintain an inference engine and want to try a kernel, a quant or a drafter on those cards, get in touch. A model revision, a command and an example of the output you expect give us somewhere to start. [Byron on X](https://x.com/byron_miller) · [Start a GitHub thread](https://github.com/supernovae/intel-arc-inference-lab/issues/new)
 
-## Proposed D270 comparison
+A second machine can answer questions mine can’t. I’d especially like to see how the Qwen4 run changes with a different PCIe layout, or how a model that fits on a single B60 or B65 behaves under concurrent requests. [Qwen4 timings and commands](docs/tensorfold-b70.md#fp8-decode-and-cold-prefill) · [Share a measurement](https://github.com/supernovae/intel-arc-inference-lab/issues/new?template=measurement.yml)
 
-The [Intel GPU D270 product page](https://www.intel.com/content/www/us/en/products/details/discrete-gpus/data-center-gpu/d-series.html)
-describes an inference-optimized data-center GPU. This lab has not measured a
-D270, and B70 results are not predictions of D270 timing or compatibility.
+## Have access to an Intel D270?
 
-A short evaluation window with a documented, supported driver/runtime image
-would let us first establish one-device correctness and reproducibility, then
-repeat compatible B70 workloads on the data-center stack. Publish the versions
-used, matched evidence, unsupported routes, and any actionable regression
-reports. If a workload is unavailable on D270, report it separately; do not
-substitute a different workload into a speed comparison.
+I’d like to try the same workloads on Intel’s D270 data-center GPU. I haven’t run one yet. A short test window with a supported driver image would be enough to start with one card, check the output, then time any workloads the two machines can run in common. [Intel’s D-series product page](https://www.intel.com/content/www/us/en/products/details/discrete-gpus/data-center-gpu/d-series.html)
 
-If you maintain a relevant project or can provide hardware access, use the
-repository's issue form for a public reproducibility thread. Please do not post
-credentials or nonpublic hardware information. Upstream affiliations or hardware
-access will be disclosed when applicable.
+I’ll publish the versions, commands, results and who provided the hardware. Please keep access details and credentials out of public issues.
