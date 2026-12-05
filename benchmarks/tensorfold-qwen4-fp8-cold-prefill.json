@@ -1,0 +1,115 @@
+{
+  "schema_version": 1,
+  "id": "tensorfold-qwen4-fp8-cold-prefill",
+  "evidence": "source-backed",
+  "workload": "Qwen4 FP8 native cold prefill on TP4",
+  "hardware": "Intel Arc Pro B70 Xe2, 32 GB per discrete GPU, Linux, PCIe, native Level Zero.",
+  "protocol": "Cold client TTFT with 256 greedy output tokens matched to the plain reference. QSA and GDN have different matched parents and chunk sizes.",
+  "sources": [
+    "https://github.com/ashhart/TensorFold/issues/6317#issuecomment-7432545104",
+    "https://github.com/ashhart/TensorFold/issues/6413#issuecomment-7431908471",
+    "https://github.com/ashhart/TensorFold/issues/6395"
+  ],
+  "limitations": [
+    "TTFT includes server scheduling and first-token delivery. It differs from engine-only prefill.",
+    "Each candidate is a prefill experiment. Standard short-prompt decode stayed within the noise band."
+  ],
+  "metrics": [
+    {
+      "name": "cold TTFT",
+      "config": "TP4, 8192 input, DFlash2 and GDN, chunk 4096, replicated QSA",
+      "value": 2.462,
+      "unit": "s"
+    },
+    {
+      "name": "cold TTFT",
+      "config": "TP4, 8192 input, DFlash2 and GDN, chunk 4096, sharded QSA",
+      "value": 2.443,
+      "unit": "s"
+    },
+    {
+      "name": "cold TTFT",
+      "config": "TP4, 16384 input, DFlash2 and GDN, chunk 4096, replicated QSA",
+      "value": 5.076,
+      "unit": "s"
+    },
+    {
+      "name": "cold TTFT",
+      "config": "TP4, 16384 input, DFlash2 and GDN, chunk 4096, sharded QSA",
+      "value": 4.921,
+      "unit": "s"
+    },
+    {
+      "name": "cold TTFT",
+      "config": "TP4, 32768 input, DFlash2 and GDN, chunk 4096, replicated QSA",
+      "value": 10.586,
+      "unit": "s"
+    },
+    {
+      "name": "cold TTFT",
+      "config": "TP4, 32768 input, DFlash2 and GDN, chunk 4096, sharded QSA",
+      "value": 9.972,
+      "unit": "s"
+    },
+    {
+      "name": "cold TTFT",
+      "config": "TP4, 65152 input, DFlash2 and GDN, chunk 4096, replicated QSA",
+      "value": 22.295,
+      "unit": "s"
+    },
+    {
+      "name": "cold TTFT",
+      "config": "TP4, 65152 input, DFlash2 and GDN, chunk 4096, sharded QSA",
+      "value": 20.246,
+      "unit": "s"
+    },
+    {
+      "name": "cold TTFT",
+      "config": "TP4, 2048 input, plain, chunk 2048, plain parent",
+      "value": 0.659,
+      "unit": "s"
+    },
+    {
+      "name": "cold TTFT",
+      "config": "TP4, 2048 input, plain, chunk 2048, GDN only",
+      "value": 0.661,
+      "unit": "s"
+    },
+    {
+      "name": "cold TTFT",
+      "config": "TP4, 16384 input, plain, chunk 2048, plain parent",
+      "value": 5.696,
+      "unit": "s"
+    },
+    {
+      "name": "cold TTFT",
+      "config": "TP4, 16384 input, plain, chunk 2048, GDN only",
+      "value": 5.192,
+      "unit": "s"
+    },
+    {
+      "name": "cold TTFT",
+      "config": "TP4, 32768 input, plain, chunk 2048, plain parent",
+      "value": 11.82,
+      "unit": "s"
+    },
+    {
+      "name": "cold TTFT",
+      "config": "TP4, 32768 input, plain, chunk 2048, GDN only",
+      "value": 10.791,
+      "unit": "s"
+    },
+    {
+      "name": "cold TTFT",
+      "config": "TP4, 65152 input, plain, chunk 2048, plain parent",
+      "value": 24.843,
+      "unit": "s"
+    },
+    {
+      "name": "cold TTFT",
+      "config": "TP4, 65152 input, plain, chunk 2048, GDN only",
+      "value": 22.848,
+      "unit": "s"
+    }
+  ]
+}

@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "id": "tensorfold-qwen4-fp8-dflash2",
+  "evidence": "source-backed",
+  "workload": "Qwen4-35B-A3B FP8 W8A16 with Engram, plain versus external BF16 DFlash2",
+  "hardware": "Intel Arc Pro B70 Xe2, 32 GB per discrete GPU, Linux, PCIe, native Level Zero.",
+  "protocol": "Retained 16,384-token synthetic input, 256 greedy output tokens per request. Original TP2/TP4 and subsequent six-repetition TP4 integration are identified independently.",
+  "sources": [
+    "https://github.com/ashhart/TensorFold/issues/6376",
+    "https://github.com/ashhart/TensorFold/issues/6386#issuecomment-7430902876",
+    "https://github.com/supernovae/TensorFold/tree/728175a3ababc0e08c69ebfbc5dcf4dd6b4c14f6/docs/receipts/qwen4-b70-prefill"
+  ],
+  "limitations": [
+    "Prompt-dependent acceptance. The full-window and overlap rates time the same four requests over different intervals.",
+    "The draft runtime is a fork experiment. The merged upstream change validates its checkpoint offline."
+  ],
+  "metrics": [
+    {
+      "name": "decode",
+      "config": "original TP2, plain solo",
+      "value": 64.9,
+      "unit": "tok/s"
+    },
+    {
+      "name": "decode",
+      "config": "original TP2, DFlash2 solo",
+      "value": 192.6,
+      "unit": "tok/s"
+    },
+    {
+      "name": "decode",
+      "config": "original TP2, DFlash2 four total",
+      "value": 226.6,
+      "unit": "tok/s"
+    },
+    {
+      "name": "decode",
+      "config": "original TP2, DFlash2 four common overlap",
+      "value": 257.8,
+      "unit": "tok/s"
+    },
+    {
+      "name": "decode",
+      "config": "original TP4, plain solo",
+      "value": 74.2,
+      "unit": "tok/s"
+    },
+    {
+      "name": "decode",
+      "config": "original TP4, DFlash2 solo",
+      "value": 228.3,
+      "unit": "tok/s"
+    },
+    {
+      "name": "decode",
+      "config": "original TP4, DFlash2 four total",
+      "value": 232.4,
+      "unit": "tok/s"
+    },
+    {
+      "name": "decode",
+      "config": "original TP4, DFlash2 four common overlap",
+      "value": 293.7,
+      "unit": "tok/s"
+    },
+    {
+      "name": "decode",
+      "config": "integrated TP4, DFlash2 solo",
+      "value": 227.1,
+      "unit": "tok/s"
+    },
+    {
+      "name": "decode",
+      "config": "integrated TP4, DFlash2 four total",
+      "value": 324.2,
+      "unit": "tok/s"
+    },
+    {
+      "name": "decode",
+      "config": "integrated TP4, DFlash2 four common overlap",
+      "value": 334.4,
+      "unit": "tok/s"
+    }
+  ]
+}

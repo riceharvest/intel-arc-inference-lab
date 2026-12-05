@@ -15,6 +15,10 @@ This is a navigation index, not a duplicate bug tracker. Confirm current status 
 
 - [#5686: TP4 AllGather improvement](https://github.com/ashhart/TensorFold/pull/5686). Merged; the reported increase of 38% is collective bus bandwidth, not decode throughput.
 
+The native standalone XPU build import also landed. [Build fix #5685](https://github.com/ashhart/TensorFold/pull/5685)
+
+For the Qwen4 generation, the lab tracks the merged FP8 reader and shared serving, sparse-prefill review drafts, all five TFQ pack submissions, and the external DFlash2 and embedded TFQ MTP fork experiments. The record includes measured regressions and links to the active optimization issues. [TensorFold on B70](tensorfold-b70.md)
+
 ## Tessera
 
 [Tracking issue #1409](https://github.com/kindlingai/tessera/issues/1409) ties runtime wiring, native Xe2 lowering, and peer collectives together. These are **engine/runtime integration and kernel contributions**, not claims of authoring an Intel kernel-mode driver.

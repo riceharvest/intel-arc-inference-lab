@@ -1,0 +1,380 @@
+{
+  "schema_version": 1,
+  "id": "tensorfold-qwen4-tfq-five-packs",
+  "evidence": "source-backed",
+  "workload": "Qwen4-35B-A3B native TFQ with tuned packed expert decode",
+  "hardware": "Intel Arc Pro B70 Xe2, 32 GB per discrete GPU, Linux, PCIe, native Level Zero.",
+  "protocol": "One loaded engine per pack and rank count. 64-row chunks, four slots, retained prefixes, 16 output tokens on the measured streams. All 165 fixture results matched the same-pack references.",
+  "sources": [
+    "https://github.com/supernovae/TensorFold/tree/8f7ae24a3ac4367b38cb45ce595753324ebdc34f/docs/receipts/qwen4-b70-tfq/tuned",
+    "https://github.com/ashhart/TensorFold/issues/6427#issuecomment-7436771420",
+    "https://github.com/supernovae/TensorFold/pull/7",
+    "https://github.com/supernovae/TensorFold/pull/8"
+  ],
+  "limitations": [
+    "Memory is per card. The 38.1 GiB host PLE table is additional.",
+    "The tuned fork includes two experiments beyond the plain pack PRs. Short requests include arrival and completion skew."
+  ],
+  "metrics": [
+    {
+      "name": "resumed solo decode",
+      "config": "ultra, TP1, 512-token capacity",
+      "value": 30.15,
+      "unit": "tok/s"
+    },
+    {
+      "name": "four aggregate decode",
+      "config": "ultra, TP1, 512-token capacity",
+      "value": 56.99,
+      "unit": "tok/s"
+    },
+    {
+      "name": "four overlapping decode",
+      "config": "ultra, TP1, 512-token capacity",
+      "value": 67.3,
+      "unit": "tok/s"
+    },
+    {
+      "name": "device memory per rank",
+      "config": "ultra, TP1, 512-token capacity",
+      "value": 22.4,
+      "unit": "GiB"
+    },
+    {
+      "name": "resumed solo decode",
+      "config": "ultra, TP2, 512-token capacity",
+      "value": 32.04,
+      "unit": "tok/s"
+    },
+    {
+      "name": "four aggregate decode",
+      "config": "ultra, TP2, 512-token capacity",
+      "value": 56.83,
+      "unit": "tok/s"
+    },
+    {
+      "name": "four overlapping decode",
+      "config": "ultra, TP2, 512-token capacity",
+      "value": 71.84,
+      "unit": "tok/s"
+    },
+    {
+      "name": "device memory per rank",
+      "config": "ultra, TP2, 512-token capacity",
+      "value": 13.41,
+      "unit": "GiB"
+    },
+    {
+      "name": "resumed solo decode",
+      "config": "ultra, TP4, 512-token capacity",
+      "value": 32.22,
+      "unit": "tok/s"
+    },
+    {
+      "name": "four aggregate decode",
+      "config": "ultra, TP4, 512-token capacity",
+      "value": 48.28,
+      "unit": "tok/s"
+    },
+    {
+      "name": "four overlapping decode",
+      "config": "ultra, TP4, 512-token capacity",
+      "value": 70.41,
+      "unit": "tok/s"
+    },
+    {
+      "name": "device memory per rank",
+      "config": "ultra, TP4, 512-token capacity",
+      "value": 8.93,
+      "unit": "GiB"
+    },
+    {
+      "name": "resumed solo decode",
+      "config": "pro, TP1, 512-token capacity",
+      "value": 30.15,
+      "unit": "tok/s"
+    },
+    {
+      "name": "four aggregate decode",
+      "config": "pro, TP1, 512-token capacity",
+      "value": 56.9,
+      "unit": "tok/s"
+    },
+    {
+      "name": "four overlapping decode",
+      "config": "pro, TP1, 512-token capacity",
+      "value": 66.94,
+      "unit": "tok/s"
+    },
+    {
+      "name": "device memory per rank",
+      "config": "pro, TP1, 512-token capacity",
+      "value": 20.52,
+      "unit": "GiB"
+    },
+    {
+      "name": "resumed solo decode",
+      "config": "pro, TP2, 512-token capacity",
+      "value": 32.05,
+      "unit": "tok/s"
+    },
+    {
+      "name": "four aggregate decode",
+      "config": "pro, TP2, 512-token capacity",
+      "value": 57.5,
+      "unit": "tok/s"
+    },
+    {
+      "name": "four overlapping decode",
+      "config": "pro, TP2, 512-token capacity",
+      "value": 74.31,
+      "unit": "tok/s"
+    },
+    {
+      "name": "device memory per rank",
+      "config": "pro, TP2, 512-token capacity",
+      "value": 12.47,
+      "unit": "GiB"
+    },
+    {
+      "name": "resumed solo decode",
+      "config": "pro, TP4, 512-token capacity",
+      "value": 32.24,
+      "unit": "tok/s"
+    },
+    {
+      "name": "four aggregate decode",
+      "config": "pro, TP4, 512-token capacity",
+      "value": 48.64,
+      "unit": "tok/s"
+    },
+    {
+      "name": "four overlapping decode",
+      "config": "pro, TP4, 512-token capacity",
+      "value": 70.16,
+      "unit": "tok/s"
+    },
+    {
+      "name": "device memory per rank",
+      "config": "pro, TP4, 512-token capacity",
+      "value": 8.45,
+      "unit": "GiB"
+    },
+    {
+      "name": "resumed solo decode",
+      "config": "balanced, TP1, 512-token capacity",
+      "value": 30.05,
+      "unit": "tok/s"
+    },
+    {
+      "name": "four aggregate decode",
+      "config": "balanced, TP1, 512-token capacity",
+      "value": 56.36,
+      "unit": "tok/s"
+    },
+    {
+      "name": "four overlapping decode",
+      "config": "balanced, TP1, 512-token capacity",
+      "value": 64.8,
+      "unit": "tok/s"
+    },
+    {
+      "name": "device memory per rank",
+      "config": "balanced, TP1, 512-token capacity",
+      "value": 16.77,
+      "unit": "GiB"
+    },
+    {
+      "name": "resumed solo decode",
+      "config": "balanced, TP2, 512-token capacity",
+      "value": 32.02,
+      "unit": "tok/s"
+    },
+    {
+      "name": "four aggregate decode",
+      "config": "balanced, TP2, 512-token capacity",
+      "value": 56.67,
+      "unit": "tok/s"
+    },
+    {
+      "name": "four overlapping decode",
+      "config": "balanced, TP2, 512-token capacity",
+      "value": 72.62,
+      "unit": "tok/s"
+    },
+    {
+      "name": "device memory per rank",
+      "config": "balanced, TP2, 512-token capacity",
+      "value": 10.59,
+      "unit": "GiB"
+    },
+    {
+      "name": "resumed solo decode",
+      "config": "balanced, TP4, 512-token capacity",
+      "value": 32.27,
+      "unit": "tok/s"
+    },
+    {
+      "name": "four aggregate decode",
+      "config": "balanced, TP4, 512-token capacity",
+      "value": 48.36,
+      "unit": "tok/s"
+    },
+    {
+      "name": "four overlapping decode",
+      "config": "balanced, TP4, 512-token capacity",
+      "value": 69.28,
+      "unit": "tok/s"
+    },
+    {
+      "name": "device memory per rank",
+      "config": "balanced, TP4, 512-token capacity",
+      "value": 7.51,
+      "unit": "GiB"
+    },
+    {
+      "name": "resumed solo decode",
+      "config": "compact, TP1, 512-token capacity",
+      "value": 30.92,
+      "unit": "tok/s"
+    },
+    {
+      "name": "four aggregate decode",
+      "config": "compact, TP1, 512-token capacity",
+      "value": 57.36,
+      "unit": "tok/s"
+    },
+    {
+      "name": "four overlapping decode",
+      "config": "compact, TP1, 512-token capacity",
+      "value": 65.89,
+      "unit": "tok/s"
+    },
+    {
+      "name": "device memory per rank",
+      "config": "compact, TP1, 512-token capacity",
+      "value": 14.89,
+      "unit": "GiB"
+    },
+    {
+      "name": "resumed solo decode",
+      "config": "compact, TP2, 512-token capacity",
+      "value": 32.33,
+      "unit": "tok/s"
+    },
+    {
+      "name": "four aggregate decode",
+      "config": "compact, TP2, 512-token capacity",
+      "value": 57.57,
+      "unit": "tok/s"
+    },
+    {
+      "name": "four overlapping decode",
+      "config": "compact, TP2, 512-token capacity",
+      "value": 72.0,
+      "unit": "tok/s"
+    },
+    {
+      "name": "device memory per rank",
+      "config": "compact, TP2, 512-token capacity",
+      "value": 9.65,
+      "unit": "GiB"
+    },
+    {
+      "name": "resumed solo decode",
+      "config": "compact, TP4, 512-token capacity",
+      "value": 32.59,
+      "unit": "tok/s"
+    },
+    {
+      "name": "four aggregate decode",
+      "config": "compact, TP4, 512-token capacity",
+      "value": 48.71,
+      "unit": "tok/s"
+    },
+    {
+      "name": "four overlapping decode",
+      "config": "compact, TP4, 512-token capacity",
+      "value": 69.89,
+      "unit": "tok/s"
+    },
+    {
+      "name": "device memory per rank",
+      "config": "compact, TP4, 512-token capacity",
+      "value": 7.04,
+      "unit": "GiB"
+    },
+    {
+      "name": "resumed solo decode",
+      "config": "micro, TP1, 512-token capacity",
+      "value": 31.21,
+      "unit": "tok/s"
+    },
+    {
+      "name": "four aggregate decode",
+      "config": "micro, TP1, 512-token capacity",
+      "value": 58.4,
+      "unit": "tok/s"
+    },
+    {
+      "name": "four overlapping decode",
+      "config": "micro, TP1, 512-token capacity",
+      "value": 67.71,
+      "unit": "tok/s"
+    },
+    {
+      "name": "device memory per rank",
+      "config": "micro, TP1, 512-token capacity",
+      "value": 13.01,
+      "unit": "GiB"
+    },
+    {
+      "name": "resumed solo decode",
+      "config": "micro, TP2, 512-token capacity",
+      "value": 32.49,
+      "unit": "tok/s"
+    },
+    {
+      "name": "four aggregate decode",
+      "config": "micro, TP2, 512-token capacity",
+      "value": 58.04,
+      "unit": "tok/s"
+    },
+    {
+      "name": "four overlapping decode",
+      "config": "micro, TP2, 512-token capacity",
+      "value": 74.86,
+      "unit": "tok/s"
+    },
+    {
+      "name": "device memory per rank",
+      "config": "micro, TP2, 512-token capacity",
+      "value": 8.71,
+      "unit": "GiB"
+    },
+    {
+      "name": "resumed solo decode",
+      "config": "micro, TP4, 512-token capacity",
+      "value": 32.68,
+      "unit": "tok/s"
+    },
+    {
+      "name": "four aggregate decode",
+      "config": "micro, TP4, 512-token capacity",
+      "value": 48.79,
+      "unit": "tok/s"
+    },
+    {
+      "name": "four overlapping decode",
+      "config": "micro, TP4, 512-token capacity",
+      "value": 71.63,
+      "unit": "tok/s"
+    },
+    {
+      "name": "device memory per rank",
+      "config": "micro, TP4, 512-token capacity",
+      "value": 6.56,
+      "unit": "GiB"
+    }
+  ]
+}

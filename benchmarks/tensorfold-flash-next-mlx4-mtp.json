@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "id": "tensorfold-flash-next-mlx4-mtp",
+  "evidence": "source-backed",
+  "workload": "Qwen3.8 Flash Next MLX 4-bit with its embedded MTP",
+  "hardware": "Four 32 GB Intel Arc Pro B70 cards, Linux, native Level Zero.",
+  "protocol": "Published peak cold prefill with bench_cache.py and median 256-token greedy decode with bench_openai.py at the PR benchmark revision d8c10bb.",
+  "sources": [
+    "https://github.com/ashhart/TensorFold/pull/3603"
+  ],
+  "limitations": [
+    "Peak prompt throughput and median decode measure different phases. This is a different checkpoint from Qwen4-35B-A3B."
+  ],
+  "metrics": [
+    {
+      "name": "cold prefill",
+      "config": "TP4, 2048 context, cache client",
+      "value": 1640.8,
+      "unit": "tok/s"
+    },
+    {
+      "name": "cold prefill",
+      "config": "TP4, 8192 context, cache client",
+      "value": 1539.6,
+      "unit": "tok/s"
+    },
+    {
+      "name": "cold prefill",
+      "config": "TP4, 32768 context, cache client",
+      "value": 1474.5,
+      "unit": "tok/s"
+    },
+    {
+      "name": "cold prefill",
+      "config": "TP4, 65536 context, cache client",
+      "value": 1412.6,
+      "unit": "tok/s"
+    },
+    {
+      "name": "cold prefill",
+      "config": "TP4, 131072 context, cache client",
+      "value": 1319.4,
+      "unit": "tok/s"
+    },
+    {
+      "name": "cold prefill",
+      "config": "TP4, 262144 context, cache client",
+      "value": 1173.9,
+      "unit": "tok/s"
+    },
+    {
+      "name": "solo decode",
+      "config": "TP4 greedy, Fibonacci, 256 output tokens",
+      "value": 176.5,
+      "unit": "tok/s"
+    },
+    {
+      "name": "solo decode",
+      "config": "TP4 greedy, chat, 256 output tokens",
+      "value": 146.6,
+      "unit": "tok/s"
+    }
+  ]
+}

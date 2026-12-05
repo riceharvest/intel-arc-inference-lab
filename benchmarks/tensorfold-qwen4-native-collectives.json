@@ -1,0 +1,115 @@
+{
+  "schema_version": 1,
+  "id": "tensorfold-qwen4-native-collectives",
+  "evidence": "local-measurement",
+  "workload": "Native FP32 peer reductions sized for Qwen4 FP8 verification",
+  "hardware": "Four 32 GB Intel Arc Pro B70 cards, Linux, native Level Zero.",
+  "protocol": "80 ready-buffer collectives per sample, median of seven. Native paired TP2 uses four logical arithmetic partials on two devices. Physical pairs were also checked individually. TP4 uses four devices.",
+  "sources": [
+    "https://github.com/supernovae/intel-arc-inference-lab/blob/main/tools/tensorfold/b70_collective.zig",
+    "https://github.com/ashhart/TensorFold/pull/3585",
+    "https://github.com/supernovae/TensorFold/tree/bb24f0f9b32a0555c367e5030010337799d7ee62",
+    "https://github.com/ashhart/TensorFold/issues/6386#issuecomment-7430902876"
+  ],
+  "limitations": [
+    "The prepared-buffer probe excludes target dependencies, launch skew and model compute. The 1 MiB TP4 row uses reduce-scatter plus gather."
+  ],
+  "metrics": [
+    {
+      "name": "ready-buffer collective latency",
+      "config": "paired TP2, 16384 bytes per partial",
+      "value": 0.00464,
+      "unit": "ms"
+    },
+    {
+      "name": "ready-buffer collective latency",
+      "config": "TP4, 16384 bytes per partial",
+      "value": 0.00845,
+      "unit": "ms"
+    },
+    {
+      "name": "ready-buffer collective latency",
+      "config": "paired TP2, 32768 bytes per partial",
+      "value": 0.00519,
+      "unit": "ms"
+    },
+    {
+      "name": "ready-buffer collective latency",
+      "config": "TP4, 32768 bytes per partial",
+      "value": 0.00957,
+      "unit": "ms"
+    },
+    {
+      "name": "ready-buffer collective latency",
+      "config": "paired TP2, 131072 bytes per partial",
+      "value": 0.00942,
+      "unit": "ms"
+    },
+    {
+      "name": "ready-buffer collective latency",
+      "config": "TP4, 131072 bytes per partial",
+      "value": 0.01659,
+      "unit": "ms"
+    },
+    {
+      "name": "ready-buffer collective latency",
+      "config": "paired TP2, 1048576 bytes per partial",
+      "value": 0.04623,
+      "unit": "ms"
+    },
+    {
+      "name": "ready-buffer collective latency",
+      "config": "TP4, 1048576 bytes per partial",
+      "value": 0.06361,
+      "unit": "ms"
+    },
+    {
+      "name": "ready-buffer collective latency, December 5 replay",
+      "config": "TP4, 16384 bytes per partial",
+      "value": 0.00921,
+      "unit": "ms"
+    },
+    {
+      "name": "ready-buffer collective latency, December 5 replay",
+      "config": "TP4, 32768 bytes per partial",
+      "value": 0.00999,
+      "unit": "ms"
+    },
+    {
+      "name": "ready-buffer collective latency, December 5 replay",
+      "config": "TP4, 131072 bytes per partial",
+      "value": 0.01669,
+      "unit": "ms"
+    },
+    {
+      "name": "ready-buffer collective latency, December 5 replay",
+      "config": "TP4, 1048576 bytes per partial",
+      "value": 0.06347,
+      "unit": "ms"
+    },
+    {
+      "name": "ready-buffer collective latency, December 5 replay",
+      "config": "paired TP2, 16384 bytes per partial",
+      "value": 0.00464,
+      "unit": "ms"
+    },
+    {
+      "name": "ready-buffer collective latency, December 5 replay",
+      "config": "paired TP2, 32768 bytes per partial",
+      "value": 0.00518,
+      "unit": "ms"
+    },
+    {
+      "name": "ready-buffer collective latency, December 5 replay",
+      "config": "paired TP2, 131072 bytes per partial",
+      "value": 0.00941,
+      "unit": "ms"
+    },
+    {
+      "name": "ready-buffer collective latency, December 5 replay",
+      "config": "paired TP2, 1048576 bytes per partial",
+      "value": 0.04625,
+      "unit": "ms"
+    }
+  ]
+}

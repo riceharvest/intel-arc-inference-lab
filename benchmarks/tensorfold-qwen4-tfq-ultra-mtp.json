@@ -1,0 +1,163 @@
+{
+  "schema_version": 1,
+  "id": "tensorfold-qwen4-tfq-ultra-mtp",
+  "evidence": "local-measurement",
+  "workload": "Qwen4 TFQ Ultra with the release prediction head at depth two",
+  "hardware": "Intel Arc Pro B70 Xe2, 32 GB per discrete GPU, Linux, PCIe, native Level Zero.",
+  "protocol": "OpenAI-compatible standard clients generated 256 greedy tokens with three repetitions. Separate head-only context sweep used 256-row prompt chunks and compared the 64-token continuation to serial.",
+  "sources": [
+    "https://github.com/ashhart/TensorFold/issues/6488#issuecomment-7439132044",
+    "https://github.com/supernovae/TensorFold/tree/faa77bd57f1f15388a825498d561cd823bea2e4a/docs/receipts/qwen4-b70-tfq/mtp",
+    "https://github.com/supernovae/TensorFold/tree/8f7ae24a3ac4367b38cb45ce595753324ebdc34f/docs/receipts/qwen4-b70-tfq/tuned"
+  ],
+  "limitations": [
+    "The standard clients used short prompts and a 4096-token server capacity. The standalone context series used one synthetic sample per length.",
+    "Four-stream chat regressed. Native MTP is opt-in and is published on the fork."
+  ],
+  "metrics": [
+    {
+      "name": "decode",
+      "config": "TP4 code, plain solo",
+      "value": 32.3,
+      "unit": "tok/s"
+    },
+    {
+      "name": "decode",
+      "config": "TP4 code, MTP solo",
+      "value": 55.9,
+      "unit": "tok/s"
+    },
+    {
+      "name": "decode",
+      "config": "TP4 code, plain four aggregate",
+      "value": 79.5,
+      "unit": "tok/s"
+    },
+    {
+      "name": "decode",
+      "config": "TP4 code, MTP four aggregate",
+      "value": 80.3,
+      "unit": "tok/s"
+    },
+    {
+      "name": "decode",
+      "config": "TP4 code, plain four overlap",
+      "value": 83.9,
+      "unit": "tok/s"
+    },
+    {
+      "name": "decode",
+      "config": "TP4 code, MTP four overlap",
+      "value": 84.9,
+      "unit": "tok/s"
+    },
+    {
+      "name": "decode",
+      "config": "TP4 chat, plain solo",
+      "value": 32.3,
+      "unit": "tok/s"
+    },
+    {
+      "name": "decode",
+      "config": "TP4 chat, MTP solo",
+      "value": 48.8,
+      "unit": "tok/s"
+    },
+    {
+      "name": "decode",
+      "config": "TP4 chat, plain four aggregate",
+      "value": 80.3,
+      "unit": "tok/s"
+    },
+    {
+      "name": "decode",
+      "config": "TP4 chat, MTP four aggregate",
+      "value": 72.4,
+      "unit": "tok/s"
+    },
+    {
+      "name": "decode",
+      "config": "TP4 chat, plain four overlap",
+      "value": 83.9,
+      "unit": "tok/s"
+    },
+    {
+      "name": "decode",
+      "config": "TP4 chat, MTP four overlap",
+      "value": 75.3,
+      "unit": "tok/s"
+    },
+    {
+      "name": "plain prefill",
+      "config": "TP4 standalone, 2048 synthetic input tokens",
+      "value": 267.6,
+      "unit": "tok/s"
+    },
+    {
+      "name": "MTP prefill including absorption",
+      "config": "TP4 standalone, 2048 synthetic input tokens",
+      "value": 262.9,
+      "unit": "tok/s"
+    },
+    {
+      "name": "plain decode",
+      "config": "TP4 standalone, 2048 synthetic input tokens",
+      "value": 30.8,
+      "unit": "tok/s"
+    },
+    {
+      "name": "MTP decode",
+      "config": "TP4 standalone, 2048 synthetic input tokens",
+      "value": 52.0,
+      "unit": "tok/s"
+    },
+    {
+      "name": "plain prefill",
+      "config": "TP4 standalone, 8192 synthetic input tokens",
+      "value": 261.4,
+      "unit": "tok/s"
+    },
+    {
+      "name": "MTP prefill including absorption",
+      "config": "TP4 standalone, 8192 synthetic input tokens",
+      "value": 256.2,
+      "unit": "tok/s"
+    },
+    {
+      "name": "plain decode",
+      "config": "TP4 standalone, 8192 synthetic input tokens",
+      "value": 29.0,
+      "unit": "tok/s"
+    },
+    {
+      "name": "MTP decode",
+      "config": "TP4 standalone, 8192 synthetic input tokens",
+      "value": 33.0,
+      "unit": "tok/s"
+    },
+    {
+      "name": "plain prefill",
+      "config": "TP4 standalone, 16384 synthetic input tokens",
+      "value": 258.8,
+      "unit": "tok/s"
+    },
+    {
+      "name": "MTP prefill including absorption",
+      "config": "TP4 standalone, 16384 synthetic input tokens",
+      "value": 253.4,
+      "unit": "tok/s"
+    },
+    {
+      "name": "plain decode",
+      "config": "TP4 standalone, 16384 synthetic input tokens",
+      "value": 30.1,
+      "unit": "tok/s"
+    },
+    {
+      "name": "MTP decode",
+      "config": "TP4 standalone, 16384 synthetic input tokens",
+      "value": 48.9,
+      "unit": "tok/s"
+    }
+  ]
+}

@@ -12,6 +12,24 @@ For a model that fits on one card, the [topology comparison](https://github.com/
 
 For Qwen3.8 Flash Next, the [merged TP contribution](https://github.com/ashhart/TensorFold/pull/3587) reports 19.79 GiB VRAM/device at 16k context and 23.81 GiB/device at 262,144 positions on four cards, plus a separate 29.80 GiB host-resident PLE table. Record host and device memory separately. The [Xe2 follow-up](https://github.com/ashhart/TensorFold/pull/3603) changes kernels and drafting behavior, so keep its receipts separate from the earlier ones.
 
+### Qwen4-35B-A3B on B70
+
+The Qwen4 measurements include FP8 with an external BF16 drafter, cold sparse prefill, native TFQ across five packs, and the embedded TFQ prediction head. Each series has its own baseline, precision, cache state and request count. The catalog exports the measurements with `python3 tools/receipt.py csv`. [Qwen4 tables, performance limits and reproduction](tensorfold-b70.md)
+
+### Reproduce the small peer reductions
+
+The [native FP32 collective probe](../tools/tensorfold/b70_collective.zig) exercises all six physical pairs, the paired-partial TP2 layout and TP4, then validates each reduction against the expected sum. Use a TensorFold source checkout at the [audit revision](https://github.com/supernovae/TensorFold/tree/bb24f0f9b32a0555c367e5030010337799d7ee62), its matching BMG `tp.bin` kernel image and the Zig version pinned by that checkout. Set `TF_SRC` and `TP_BIN` to their absolute paths. From the lab root run the following on the four-card rig.
+
+```sh
+work=$(mktemp -d)
+cp tools/tensorfold/b70_collective.zig "$work/"
+ln -s "$TP_BIN" "$work/tp.bin"
+zig build-exe -O ReleaseFast -lc --dep ze --dep tp -Mroot="$work/b70_collective.zig" \
+  --dep sys -Mze="$TF_SRC/zig/src/xpu/ze.zig" --dep ze -Mtp="$TF_SRC/zig/src/xpu/tp.zig" \
+  -Msys="$TF_SRC/zig/src/platform/sys.zig" -femit-bin="$work/collective"
+bash "$TF_SRC/tools/zig/xpu_guard.sh" 180 "$work/collective"
+```
+
 ## Tessera: native kernels and peer communication
 
 [Tessera #1623](https://github.com/kindlingai/tessera/pull/1623) carries a paired author hardware proof for native Xe2 lowering:

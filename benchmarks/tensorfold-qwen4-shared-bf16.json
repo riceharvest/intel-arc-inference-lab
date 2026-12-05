@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "id": "tensorfold-qwen4-shared-bf16",
+  "evidence": "local-measurement",
+  "workload": "Qwen4 FP8 release, BF16 shared-expert gate and up kernel",
+  "hardware": "Intel Arc Pro B70 Xe2, 32 GB per discrete GPU, Linux, PCIe, native Level Zero.",
+  "protocol": "One B70, actual layer-0 weights, null scale pointers, warm repeated buffers. Median of three runs of ten blocks of 100 device events.",
+  "sources": [
+    "https://github.com/ashhart/TensorFold/issues/6317#issuecomment-7439018183",
+    "https://github.com/supernovae/TensorFold/tree/6d35a8792deae80f2a436f982f4577bb8046d9ee/docs/receipts/qwen4-b70-shared-bf16"
+  ],
+  "limitations": [
+    "This is stock-kernel latency with cache reuse. Candidate timings, a 40-layer model sweep and end-to-end speedup require separate measurements."
+  ],
+  "metrics": [
+    {
+      "name": "stock kernel event time",
+      "config": "BF16, rank-local width 256, 1 rows",
+      "value": 0.00979,
+      "unit": "ms"
+    },
+    {
+      "name": "stock kernel event time",
+      "config": "BF16, rank-local width 256, 2 rows",
+      "value": 0.00979,
+      "unit": "ms"
+    },
+    {
+      "name": "stock kernel event time",
+      "config": "BF16, rank-local width 256, 4 rows",
+      "value": 0.00979,
+      "unit": "ms"
+    },
+    {
+      "name": "stock kernel event time",
+      "config": "BF16, rank-local width 256, 7 rows",
+      "value": 0.0099,
+      "unit": "ms"
+    },
+    {
+      "name": "stock kernel event time",
+      "config": "BF16, rank-local width 256, 16 rows",
+      "value": 0.01063,
+      "unit": "ms"
+    },
+    {
+      "name": "stock kernel event time",
+      "config": "BF16, rank-local width 128, 1 rows",
+      "value": 0.00974,
+      "unit": "ms"
+    },
+    {
+      "name": "stock kernel event time",
+      "config": "BF16, rank-local width 128, 2 rows",
+      "value": 0.00958,
+      "unit": "ms"
+    },
+    {
+      "name": "stock kernel event time",
+      "config": "BF16, rank-local width 128, 4 rows",
+      "value": 0.00979,
+      "unit": "ms"
+    },
+    {
+      "name": "stock kernel event time",
+      "config": "BF16, rank-local width 128, 7 rows",
+      "value": 0.00979,
+      "unit": "ms"
+    },
+    {
+      "name": "stock kernel event time",
+      "config": "BF16, rank-local width 128, 16 rows",
+      "value": 0.00969,
+      "unit": "ms"
+    }
+  ]
+}
