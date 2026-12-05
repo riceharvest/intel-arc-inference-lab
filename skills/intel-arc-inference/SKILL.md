@@ -9,7 +9,7 @@ Start with the user's operating point: solo decode latency, cold TTFT, concurren
 
 ## Non-negotiable Intel Arc rules (do not skip)
 
-Do not carry CUDA or NVLink habits onto Intel Arc. Enforce these seven rules before proposing or claiming any optimization:
+Do not carry CUDA or NVLink habits onto Intel Arc — read [Xe2 ↔ CUDA mapping](references/xe2-cuda-mapping.md) whenever translating warp, Shared Memory, Tensor Core, or NCCL patterns. Enforce these seven rules before proposing or claiming any optimization:
 
 1. **Inventory the exact board and loaded runtime first.** Run `python3 scripts/arc_inventory.py` from this skill directory. Distinguish `0xe223` (Arc Pro B70, 32 Xe cores / 32 GB), `0xe222` (B65, 20 Xe cores / 32 GB, same 608 GB/s bus), `0xe211` (B60, 20 Xe cores / 24 GB / PCIe ×8), and `0xb080–0xb086` (B390 Xe3 iGPU sharing system DRAM & package power). Record the *actual* loaded compute-runtime, IGC/`ocloc`, engine commit, build flags, and startup backend line.
 2. **Model the slowest rank, never `N × spec bandwidth`.** Four B70s are four separate 32 GB PCIe 5.0 ×16 cards — not a unified 128 GB pool and not NVLink. Replicated dense layers, embeddings, host-mapped tables, and duplicated indexers hit every rank. Run `python3 scripts/rank_roofline.py` with the busiest rank's actual touched bytes and a checksummed sustained read probe (> cache size; ~600 GB/s on B70).
@@ -24,11 +24,11 @@ Do not carry CUDA or NVLink habits onto Intel Arc. Enforce these seven rules bef
 1. **Hardware & stack capture.** Run `python3 scripts/arc_inventory.py` and read [GPU profiles](references/hardware.md) before choosing a compiler target (`ocloc -device bmg` for Xe2; separate Xe3 target for B390), subgroup width (`SIMD16`/`SIMD32`), or bandwidth budget.
 2. **Freeze workload inputs.** Pin prompt token IDs, generation length, temperature/seed, draft depth, request arrival pattern, and prefix-cache state. Put weights, build caches, and logs on the storage requested by the operator. Record actual prompt lengths, cached tokens, and finish reasons.
 3. **Measure solo and real concurrency separately.** Run both the engine's native benchmark and a matching served request. For concurrent runs, report total useful tokens over the full elapsed window, per-stream rates, and throughput during the common decode overlap interval. A positive overlap window with complete responses proves the run actually exercised concurrency.
-4. **Compute the critical-rank roofline.** Count replicated dense layers + head, active routed expert weights, scales, KV reads, recurrent state (e.g., DeltaNet), and observable transfers per rank. Feed decimal GB/step, sustained GB/s, and committed output tokens/step into `scripts/rank_roofline.py`. See [Roofline and profiling guide](references/diagnosis.md).
+4. **Compute the critical-rank roofline.** Count replicated dense layers + head, active routed expert weights, scales, KV reads, recurrent state (e.g., DeltaNet), and observable transfers per rank. Feed decimal GB/step, sustained GB/s, and committed output tokens/step into `scripts/rank_roofline.py` (add `--flops-per-step` and `--peak-tflops` for XMX vs. XVE compute ceilings and Ridge Point classification). For custom Xe2 kernels, check sub-group/SLM/GRF occupancy with `scripts/xe2_occupancy.py` before editing tiles. See [Roofline and profiling guide](references/diagnosis.md).
 
 ## Step 2: Run a controlled experiment
 
-Trace a few representative warm steps before editing any kernel or scheduler. Target the single largest **exposed** stage on the critical path. Write down:
+Follow the three-layer toolchain (`intel_gpu_top`/`xpu-smi` → Level Zero timestamps + VTune `gpu-hotspots`/`gpu-offload` + `ONEDNN_VERBOSE=1` / `ocloc` spill check → engine bench) and walk the bottleneck decision tree in [Roofline and profiling guide](references/diagnosis.md) before editing any kernel or scheduler. Target the single largest **exposed** stage on the critical path. Write down:
 - Hypothesized bottleneck and root cause
 - Expected ms/step or TTFT savings
 - What measurement would disprove the hypothesis
@@ -36,7 +36,7 @@ Trace a few representative warm steps before editing any kernel or scheduler. Ta
 Change one independent variable. Run **stock / candidate / candidate / stock** (ABBA), and restart the server fresh whenever a change touches startup, JIT/AOT binaries, cache format, or buffer layout. Rerun close results.
 
 - **Long TTFT:** Separate prompt ingestion from GPU prefill. Sweep legal chunk sizes (`256`–`4096` rows depending on model/memory). Inspect XMX DPAS matmul tiling, sparse-index duplication across ranks (QSA), DeltaNet grid width, and short/partial/long chunk tails.
-- **Slow decode or flat TP scaling:** Check actual weight dtype, scale-pointer branch, subgroup occupancy, SLM usage, GRF register spills, rank-local widths at `R=1` and real verify widths, routed-expert ownership, and P2P collective latency vs. host fallback. Compare 1× TP4 group against 4× TP1 independent workers at equal total concurrency when the model fits on one card.
+- **Slow decode or flat TP scaling:** Check actual weight dtype, scale-pointer branch, subgroup occupancy (`scripts/xe2_occupancy.py`), SLM usage & 16-bank conflicts, GRF mode/spills (`ocloc -device bmg`), rank-local widths at `R=1` and real verify widths, routed-expert ownership, and P2P collective latency vs. host fallback. Compare 1× TP4 group against 4× TP1 independent workers at equal total concurrency when the model fits on one card.
 - **Speculative decoding (MTP / DFlash2):** Profile draft, verify, rollback, and stream admission separately. Exercise both accept and reject paths. If a context length shows a sharp throughput cliff (e.g., 8K), vary prompt ending and prompt length independently to separate acceptance collapse from kernel/cache slowdown.
 - **Quantization (FP8 / TFQ / EXL3 / INT4):** For exactness claims, preserve calibrated scales, rounding, and reduction order; verify against an independent same-pack reference plus a planted-error check, and size scratch buffers for actual active experts. Report any changed arithmetic path as a separate quality comparison.
 

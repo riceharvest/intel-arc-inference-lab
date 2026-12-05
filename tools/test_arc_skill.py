@@ -42,3 +42,56 @@ class ArcHelpers(unittest.TestCase):
         full = json.loads(run("rank_roofline.py", *args, "--tokens-per-step", "3").stdout)
         self.assertEqual(full["memory_only_output_tokens_per_s"], 600)
         self.assertNotEqual(run("rank_roofline.py", "--rank", "2", "0").returncode, 0)
+
+    def test_roofline_compute_and_ridge_point_classification(self):
+        # Critical rank = rank 1 (2 GB @ 400 GB/s -> 5.0 ms memory floor, ridge = 250 FLOP/B @ 100 TFLOP/s)
+        mem_bound = json.loads(run(
+            "rank_roofline.py", "--rank", "2", "500", "--rank", "2", "400",
+            "--flops-per-step", "100", "--peak-tflops", "100", "--tokens-per-step", "2",
+        ).stdout)
+        self.assertEqual(mem_bound["bound"], "memory")
+        self.assertAlmostEqual(mem_bound["arithmetic_intensity_flop_per_byte"], 50.0)
+        self.assertAlmostEqual(mem_bound["ridge_point_flop_per_byte"], 250.0)
+        self.assertAlmostEqual(mem_bound["compute_ms_per_step"], 1.0)
+        self.assertAlmostEqual(mem_bound["roofline_ms_per_step"], 5.0)
+        self.assertAlmostEqual(mem_bound["roofline_output_tokens_per_s"], 400.0)
+
+        comp_bound = json.loads(run(
+            "rank_roofline.py", "--rank", "2", "400",
+            "--flops-per-step", "1000", "--peak-tflops", "100", "--tokens-per-step", "1",
+        ).stdout)
+        self.assertEqual(comp_bound["bound"], "compute")
+        self.assertAlmostEqual(comp_bound["compute_ms_per_step"], 10.0)
+        self.assertAlmostEqual(comp_bound["roofline_ms_per_step"], 10.0)
+        self.assertAlmostEqual(comp_bound["roofline_output_tokens_per_s"], 100.0)
+
+        # Partial compute arguments must fail cleanly
+        self.assertNotEqual(run("rank_roofline.py", "--rank", "2", "400", "--flops-per-step", "100").returncode, 0)
+
+    def test_xe2_occupancy_models_grf_slm_and_tail_warnings(self):
+        # 256 work-items @ SIMD16 = 16 subgroups/WG; 4 WGs fit in 64 slots -> 100% occupancy
+        full = json.loads(run("xe2_occupancy.py", "--wg-size", "256", "--subgroup-size", "16", "--grf-mode", "128").stdout)
+        self.assertEqual(full["subgroups_per_wg"], 16)
+        self.assertEqual(full["active_wgs_per_xecore"], 4)
+        self.assertEqual(full["occupancy_pct"], 100.0)
+        self.assertEqual(full["limiting_factors"], ["thread_slots"])
+        self.assertEqual(full["warnings"], [])
+
+        # Large GRF mode (256 regs) caps Xe2-core to 32 subgroups -> 2 WGs -> 50% occupancy
+        large_grf = json.loads(run("xe2_occupancy.py", "--wg-size", "256", "--grf-mode", "256").stdout)
+        self.assertEqual(large_grf["active_wgs_per_xecore"], 2)
+        self.assertEqual(large_grf["occupancy_pct"], 50.0)
+        self.assertEqual(large_grf["limiting_factors"], ["grf_mode"])
+
+        # 64 KB SLM per WG caps Xe2-core (128 KB max) to 2 WGs -> 50% occupancy (SLM-limited)
+        slm_cap = json.loads(run("xe2_occupancy.py", "--wg-size", "256", "--slm-kb", "64").stdout)
+        self.assertEqual(slm_cap["active_wgs_per_xecore"], 2)
+        self.assertEqual(slm_cap["occupancy_pct"], 50.0)
+        self.assertEqual(slm_cap["limiting_factors"], ["slm"])
+
+        # Unaligned WG size emits a partial-lane warning; SLM > 128 KB cannot launch
+        unaligned = json.loads(run("xe2_occupancy.py", "--wg-size", "20", "--subgroup-size", "16").stdout)
+        self.assertTrue(any("not a multiple" in w for w in unaligned["warnings"]))
+        too_much_slm = json.loads(run("xe2_occupancy.py", "--wg-size", "256", "--slm-kb", "192").stdout)
+        self.assertEqual(too_much_slm["active_wgs_per_xecore"], 0)
+        self.assertEqual(too_much_slm["limiting_factors"], ["slm_exceeds_xecore_limit"])
