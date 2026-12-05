@@ -15,6 +15,10 @@ These are the patches and test runs behind the lab. If you’re working on the s
 | Faster TFQ kernels | Both fork patches build on the Ultra PR. The upstream issues have the paired timings for [dense prefill](https://github.com/ashhart/TensorFold/issues/6466) and [packed expert decode](https://github.com/ashhart/TensorFold/issues/6472). [Prefill patch](https://github.com/supernovae/TensorFold/pull/7) · [Decode patch](https://github.com/supernovae/TensorFold/pull/8) |
 | TFQ’s embedded drafter | Solo code and chat sped up, but four-way chat slowed down. The MTP change is a [fork draft](https://github.com/supernovae/TensorFold/pull/9) with the measurements in [#6488](https://github.com/ashhart/TensorFold/issues/6488). |
 
+For a look at what would actually go into the first DFlash2 runtime PR, the [17-file diff against TensorFold main](https://github.com/supernovae/TensorFold/compare/52ef0367cda4d2c7b16bd12e077b0a9cfd557711...f305b35e886bab0b26b3fad98ddbab4e77ac1223) contains just the Zig and OpenCL changes. The 324.2 tok/s four-request run also used the peer drafting and wider verification patches linked above.
+
+We also tried adapting draft depth to acceptance. At 8K it helped four requests on a low-acceptance prompt by 22.5%, but cost 9.9% on a high-acceptance solo run. That tradeoff is why it’s still an experiment. [Adaptive-depth results](https://github.com/ashhart/TensorFold/issues/6387)
+
 ## Earlier TensorFold work
 
 - Qwen3.8-27B runs on one, two and four B70s. Its sharding and DFlash2 changes landed with the Flash Next merge, which also brought host-RAM PLE and embedded MTP. [B70 bring-up and timings](https://github.com/ashhart/TensorFold/issues/3583) · [27B implementation](https://github.com/ashhart/TensorFold/pull/3586) · [Flash Next merge](https://github.com/ashhart/TensorFold/pull/3587)
