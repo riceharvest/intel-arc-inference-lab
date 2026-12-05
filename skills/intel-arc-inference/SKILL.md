@@ -1,28 +1,53 @@
 ---
 name: intel-arc-inference
-description: Measure and tune local LLM inference on Intel Arc B390 integrated graphics and Arc Pro B60, B65, and B70 discrete GPUs. Use for Xe2/Xe3 kernel profiling, TTFT, decode, quantization, speculative decoding, caching, or multi-GPU scaling.
+description: Measure, profile, and tune local LLM inference on Intel Arc B390 (Panther Lake Xe3 iGPU) and Intel Arc Pro B60, B65, and B70 (Battlemage Xe2 discrete GPUs). Use whenever working on Xe2/Xe3 or Level Zero / OpenCL / SYCL / ESIMD / XMX DPAS kernels, ocloc builds, TensorFold, Tessera, vLLM XPU, SGLang XPU, llama.cpp SYCL, TTFT, decode speed, FP8/TFQ/EXL3/INT4 quantization, speculative decoding (MTP, DFlash2), prefix caching, or TP2/TP4 PCIe P2P scaling.
 ---
 
 # Intel Arc inference optimization
 
-Start with the user's operating point. A faster solo chat, a shorter first request, four overlapping streams and a model that fits in less memory have different winning configurations. Pick a primary metric and preserve the user's accuracy, context, memory and concurrency requirements.
+Start with the user's operating point: solo decode latency, cold TTFT, concurrent aggregate throughput, or fitting a model into a fixed VRAM/RAM budget each have different winners. Pick one primary metric up front and preserve the user's accuracy, context, memory, and concurrency constraints.
 
-## Establish the baseline
+## Non-negotiable Intel Arc rules (do not skip)
 
-1. Identify the PCI device and the engine actually serving the request. On Linux, run `python3 scripts/arc_inventory.py` from this skill directory. Capture engine commit and build flags, GPU runtime/compiler versions, model and tokenizer revisions, cache settings and the startup line that identifies the active backend. Consult [GPU profiles](references/hardware.md) before choosing a kernel target or a bandwidth budget.
-2. Fix prompt IDs, generation length, temperature/seed, draft depth, request arrival pattern and cache state. Put weights, build caches and benchmark output on the storage requested by the operator. Separate storage/load time, shader or JIT warmup, uncached TTFT, engine prefill and retained-prefix decode. Record actual prompt lengths, cached tokens and finish reasons.
-3. Run the engine's native benchmark and a matching serving request. Time solo and the useful concurrency level separately. For synchronized requests report total useful tokens per elapsed interval, per-stream rates, and throughput during the common decode overlap. A positive overlap interval and complete responses establish that a shared run exercised concurrency.
-4. Estimate traffic on each critical rank. Include replicated dense layers and head, routed expert weights actually selected, scales, KV reads, state and transfers where observable. Use a checksummed read probe larger than cache for sustained bandwidth. The helper takes decimal GB per step and GB/s for each rank, plus measured useful tokens emitted per step. [Roofline and profiling guide](references/diagnosis.md)
+Do not carry CUDA or NVLink habits onto Intel Arc. Enforce these seven rules before proposing or claiming any optimization:
 
-## Run a controlled experiment
+1. **Inventory the exact board and loaded runtime first.** Run `python3 scripts/arc_inventory.py` from this skill directory. Distinguish `0xe223` (Arc Pro B70, 32 Xe cores / 32 GB), `0xe222` (B65, 20 Xe cores / 32 GB, same 608 GB/s bus), `0xe211` (B60, 20 Xe cores / 24 GB / PCIe ×8), and `0xb080–0xb086` (B390 Xe3 iGPU sharing system DRAM & package power). Record the *actual* loaded compute-runtime, IGC/`ocloc`, engine commit, build flags, and startup backend line.
+2. **Model the slowest rank, never `N × spec bandwidth`.** Four B70s are four separate 32 GB PCIe 5.0 ×16 cards — not a unified 128 GB pool and not NVLink. Replicated dense layers, embeddings, host-mapped tables, and duplicated indexers hit every rank. Run `python3 scripts/rank_roofline.py` with the busiest rank's actual touched bytes and a checksummed sustained read probe (> cache size; ~600 GB/s on B70).
+3. **Inspect real checkpoint dtypes and scale pointers before touching a kernel.** Quantization labels lie about individual layers. Example proven on B70: in Qwen4 FP8, all 80 shared-expert gate/up matrices are BF16 (TP2 width 256, TP4 width 128), so tuning an E4M3 512-wide kernel never executes on them. Verify stored tensor dtype, null vs. populated scale pointers, and rank-local dimensions on the production branch first.
+4. **Never trust idle `lspci` or P2P capability flags alone.** Discrete cards downshift PCIe speed/width at idle, and a positive `zeDeviceCanAccessPeer` flag does not prove serving stays on device P2P. Verify negotiated link width/speed under load; on 4× B70, check all 12 directed pairs for data correctness and time the actual small-message collective (16–128 KiB all-reduce / AllGather).
+5. **Separate every timed phase.** Never combine NVMe weight load, `ocloc`/IGC/SYCL shader JIT warmup, uncached cold TTFT (prefix reuse disabled), engine-only prefill, and retained-prefix decode.
+6. **No speculative claims without exact parity and concurrency.** Measure plain target first, then target + drafter. Record proposed, accepted, and committed output tokens. Verify full greedy token-ID hashes match plain serial decode (and confirm forced-disabled drafting proposes `0`). Always test multi-stream chat alongside solo: a drafter that boosts solo (+73% on Qwen4 TFQ Ultra) can regress 4-stream chat (−10%) via head projection, rollback, or admission waits. Report both full-window aggregate and common-overlap throughput.
+7. **ABBA or it didn't happen.** Change one independent variable at a time. Run stock → candidate → candidate → stock, keeping every sample, output hash, and baseline drift. Preserve negative results, cold-start costs, per-card memory, and regressions.
 
-Trace a few representative warm steps before changing a kernel. Pick the most expensive **exposed** stage. Write down the hypothesized cause, expected time saved, and what measurement would disprove it. Change one independent variable. Alternate stock/candidate/candidate/stock and retain each sample, its output hash and the baseline drift. Rerun a close result. Use a fresh server when a change affects startup, JIT, cache format or buffer layout.
+## Step 1: Establish the baseline
 
-- For long TTFT, time prompt ingestion and GPU prefill separately. Sweep legal chunk sizes and inspect matmul tiling, sparse-index work, state updates and per-rank duplication. Check short, partial and long chunks.
-- For slow decode or poor TP scaling, inspect the checkpoint's actual tensor dtypes, rank-local dimensions, residency, routed expert placement, launch shapes and communication. Measure the production branch of each kernel. The release label alone cannot identify an expert's weight type.
-- For speculation, measure the target alone, then the same target plus drafts. Capture proposed, accepted and generated tokens, draft and verify time, and any rollback. Exercise both accept and reject paths. Change prompt ending and length independently if there is a context-specific cliff.
-- For quantization, preserve the checkpoint's scales, calibration, rounding and accumulation order for exactness claims. Compare with a same-pack reference, include a planted incorrect result and size the buffers for the actual number of active experts. Report a changed arithmetic path as a separate quality comparison.
+1. **Hardware & stack capture.** Run `python3 scripts/arc_inventory.py` and read [GPU profiles](references/hardware.md) before choosing a compiler target (`ocloc -device bmg` for Xe2; separate Xe3 target for B390), subgroup width (`SIMD16`/`SIMD32`), or bandwidth budget.
+2. **Freeze workload inputs.** Pin prompt token IDs, generation length, temperature/seed, draft depth, request arrival pattern, and prefix-cache state. Put weights, build caches, and logs on the storage requested by the operator. Record actual prompt lengths, cached tokens, and finish reasons.
+3. **Measure solo and real concurrency separately.** Run both the engine's native benchmark and a matching served request. For concurrent runs, report total useful tokens over the full elapsed window, per-stream rates, and throughput during the common decode overlap interval. A positive overlap window with complete responses proves the run actually exercised concurrency.
+4. **Compute the critical-rank roofline.** Count replicated dense layers + head, active routed expert weights, scales, KV reads, recurrent state (e.g., DeltaNet), and observable transfers per rank. Feed decimal GB/step, sustained GB/s, and committed output tokens/step into `scripts/rank_roofline.py`. See [Roofline and profiling guide](references/diagnosis.md).
 
-Select the result using the requested metric and its noise band. Run the winner at the claimed context and stream counts with fresh and resumed prefixes. Compare full token IDs or hashes against same-configuration serial output and check fixed-seed sampling when the backend promises it. Preserve negative results, cold-start costs, per-device memory and any workloads that regress. Record the reproducer, code revision and a compact receipt. Follow the target project's existing GPU lock and contribution workflow when applicable.
+## Step 2: Run a controlled experiment
+
+Trace a few representative warm steps before editing any kernel or scheduler. Target the single largest **exposed** stage on the critical path. Write down:
+- Hypothesized bottleneck and root cause
+- Expected ms/step or TTFT savings
+- What measurement would disprove the hypothesis
+
+Change one independent variable. Run **stock / candidate / candidate / stock** (ABBA), and restart the server fresh whenever a change touches startup, JIT/AOT binaries, cache format, or buffer layout. Rerun close results.
+
+- **Long TTFT:** Separate prompt ingestion from GPU prefill. Sweep legal chunk sizes (`256`–`4096` rows depending on model/memory). Inspect XMX DPAS matmul tiling, sparse-index duplication across ranks (QSA), DeltaNet grid width, and short/partial/long chunk tails.
+- **Slow decode or flat TP scaling:** Check actual weight dtype, scale-pointer branch, subgroup occupancy, SLM usage, GRF register spills, rank-local widths at `R=1` and real verify widths, routed-expert ownership, and P2P collective latency vs. host fallback. Compare 1× TP4 group against 4× TP1 independent workers at equal total concurrency when the model fits on one card.
+- **Speculative decoding (MTP / DFlash2):** Profile draft, verify, rollback, and stream admission separately. Exercise both accept and reject paths. If a context length shows a sharp throughput cliff (e.g., 8K), vary prompt ending and prompt length independently to separate acceptance collapse from kernel/cache slowdown.
+- **Quantization (FP8 / TFQ / EXL3 / INT4):** For exactness claims, preserve calibrated scales, rounding, and reduction order; verify against an independent same-pack reference plus a planted-error check, and size scratch buffers for actual active experts. Report any changed arithmetic path as a separate quality comparison.
+
+## Step 3: Verify and emit a compact receipt
+
+Re-run the winning build at the claimed context lengths and concurrency levels with both cold and retained prefixes. Verify full token-ID hashes against same-configuration serial output (and fixed-seed sampling where promised). Follow the target project's GPU lock and contribution workflow.
+
+Every optimization report must include:
+- Exact hardware (PCI IDs, card count, negotiated PCIe link under load, power cap) and software stack (kernel, `xe` driver, compute-runtime/IGC/`ocloc`, engine SHA + build flags, model + drafter revisions)
+- Critical-rank traffic model + `rank_roofline.py` floor vs. observed ms/step
+- ABBA raw numbers (all four arms), solo + concurrent aggregate + common overlap, and cold vs. warm TTFT
+- Token-ID parity result, speculative accept/propose counts (with disabled control = `0`), peak host RAM and per-card VRAM, and any regressions or negative results
 
 This Intel-specific workflow adapts the experiment method of [Sybil Solutions’ inference optimisation skill](https://github.com/sybil-solutions/inference-optimisation-skill/tree/fda968e7fc1996aa23c67139c755fe541c9d4be0). [Upstream MIT notice](LICENSE.sybil)

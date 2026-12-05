@@ -40,16 +40,34 @@ We also tried adapting draft depth to acceptance. At 8K it helped four requests 
 
 ## vLLM and Kybern Model Lab
 
-The vLLM work is in progress. If you’ve got an Arc model serving, share the engine commit and prompt so we can compare runs. [Intel XPU setup in vLLM](https://docs.vllm.ai/en/latest/getting_started/installation/gpu/#intel-xpu) · [Lab issues](https://github.com/supernovae/intel-arc-inference-lab/issues)
+The vLLM work is in progress. If you’ve got an Arc model serving, share the engine commit and prompt so we can compare runs. [Intel LLM Scaler (`intel/llm-scaler-vllm`)](https://github.com/intel/llm-scaler) · [vLLM XPU kernels](https://github.com/vllm-project/vllm-xpu-kernels) · [Intel XPU setup in vLLM](https://docs.vllm.ai/en/latest/getting_started/installation/gpu/#intel-xpu) · [Lab issues](https://github.com/supernovae/intel-arc-inference-lab/issues)
 
 In Kybern Model Lab, variable-length prompts could crash grouped-query attention on XPU. The fix routes inference through PyTorch’s scaled dot-product attention. [Merged Kybern patch and regression test](https://github.com/supernovae/model-lab/pull/820)
 
 ## More people running Arc
 
-- [SergiioB's Intel Arc Pro B70 Inference Cookbook](https://github.com/SergiioB/intel-arc-pro-b70-inference-cookbook): engine and model-specific recipes for B60/B70, including vLLM, EXL3 and TensorFold. SergiioB includes commands for each setup.
-- [Steve Seguin's B70 Optimization Lab](https://github.com/steveseguin/b70-optimization-lab): additional inference recipes and tuning on Arc/XPU.
-- [Independent SGLang Flash Next work on four B70s](https://github.com/wu1ff/B70-LLM-Controller/blob/main/model-packs/Qwen3.8-Flash-Next-SGLang/EVIDENCE.md): wu1ff's patches, tuning notes and run receipts for W4A16 with DFlash2. The report includes the model pack and commands.
-- [SGLang Intel XPU roadmap](https://github.com/sgl-project/sglang/issues/44674): tracks initial Crescent Island enablement and separates operator-level measurements from end-to-end serving performance.
-- [Intel Compute Runtime](https://github.com/intel/compute-runtime) and [Level Zero conformance tests](https://github.com/oneapi-src/level-zero-tests): go here for runtime changes and generic conformance rather than training/application results.
+For the curated homepage directory, see the [Intel Arc B70 Inference Hub](../README.md#intel-arc-b70-inference-hub). Highlights across the community and Intel's driver stack:
+
+- **Native / standalone Arc engines:**
+  - [SergiioB/xe-serve](https://github.com/SergiioB/xe-serve): standalone C++20 / Intel Level Zero LLM inference engine and OpenAI HTTP/SSE server for Xe2 (B50/B60/B65/B70).
+  - [urakozz/intel-arc-inference-server](https://github.com/urakozz/intel-arc-inference-server): custom Level Zero / OpenCL B70 server covering Qwen4, Flash Next, Qwen3.8-27B and Inkling 2 Mini.
+  - [steveseguin/b70-optimization-lab](https://github.com/steveseguin/b70-optimization-lab): zero-oneAPI native Xe2 SYCL/ESIMD/XMX runtime (`b70_engine`), `b70` CLI and multi-B70 scoreboard.
+  - [Niluthon/Xenithium](https://github.com/Niluthon/Xenithium): local LLM engine and OpenAI-compatible server for single and multi-GPU B60/B65/B70.
+  - [marfrit/arcint](https://github.com/marfrit/arcint): B60/B70 server combining llama.cpp with custom OpenCL kernels, VRAM+RAM MoE expert caching, MTP and multimodal pipelines.
+- **vLLM, SGLang, EXL3 & llama.cpp on XPU:**
+  - [intel/llm-scaler](https://github.com/intel/llm-scaler) and [vllm-project/vllm-xpu-kernels](https://github.com/vllm-project/vllm-xpu-kernels): Intel's official B60/B70 vLLM/XPU containers and upstream SYCL/ESIMD kernel repo.
+  - [sybil-solutions/exl3xpu](https://github.com/sybil-solutions/exl3xpu): bit-exact ESIMD EXL3 (ExLlamaV3 trellis) kernels as a vLLM XPU plugin for Battlemage.
+  - [Independent SGLang Flash Next work on four B70s](https://github.com/wu1ff/B70-LLM-Controller/blob/main/model-packs/Qwen3.8-Flash-Next-SGLang/EVIDENCE.md) and [wu1ff/B70-LLM-Controller](https://github.com/wu1ff/B70-LLM-Controller): `b70ctl` TUI plus W4A16 + DFlash2 patches, model packs and run receipts.
+  - [SGLang Intel XPU roadmap](https://github.com/sgl-project/sglang/issues/44674): tracks initial Crescent Island enablement and separates operator-level measurements from end-to-end serving performance.
+  - [snailium/llama.cpp-sycl-intel-b70](https://github.com/snailium/llama.cpp-sycl-intel-b70): B70-specific AOT SYCL Docker builds of `llama.cpp` with Flash Attention, MTP and reorder kernels enabled.
+- **Cookbooks, benchmarks, toolboxes & ops:**
+  - [SergiioB's Intel Arc Pro B70 Inference Cookbook](https://github.com/SergiioB/intel-arc-pro-b70-inference-cookbook): pinned recipes for B60/B65/B70 (vLLM, EXL3 262K, TensorFold) with a machine-checked parity catalog.
+  - [PMZFX/intel-arc-pro-b70-benchmarks](https://github.com/PMZFX/intel-arc-pro-b70-benchmarks): B70 LLM, video generation and dual-GPU scaling benchmarks.
+  - [kyuz0/intel-b70-ai-toolboxes](https://github.com/kyuz0/intel-b70-ai-toolboxes): pre-built Toolbx containers for llama.cpp SYCL and vLLM XPU plus a live benchmark dashboard.
+  - [MikeCaldera/intel-arc-pro-b70-qwen38-vllm](https://github.com/MikeCaldera/intel-arc-pro-b70-qwen38-vllm): reproducible Qwen3.8-27B GPTQ INT4 + MTP4 setup on B70 using vLLM XPU.
+  - [Hal9000AIML/arc-pro-b70-inference-setup-ubuntu-server](https://github.com/Hal9000AIML/arc-pro-b70-inference-setup-ubuntu-server): automated Ubuntu Server multi-B70 vLLM tensor-parallel setup.
+  - [exzile/intel-arc-pro-fan-control](https://github.com/exzile/intel-arc-pro-fan-control): custom fan curves and power/clock tuning for Arc Pro B60/B70 on Linux.
+- **Core drivers, conformance & official skills:**
+  - [Intel Compute Runtime](https://github.com/intel/compute-runtime), [Level Zero conformance tests](https://github.com/oneapi-src/level-zero-tests) and [intel/gpu-ai-skills](https://github.com/intel/gpu-ai-skills): go here for driver/runtime changes, conformance testing, and Intel's official PyTorch/vLLM-XPU/SGLang-XPU skills.
 
 When reporting a possible upstream defect, capture a minimal public reproducer and a known-good baseline. Separate a runtime failure from a model-format or engine regression, link a device-level test if it fails outside the engine, and record whether the same workload works on one rank. Remove private machine names, credentials, prompts and filesystem paths before attaching logs.

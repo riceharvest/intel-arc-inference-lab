@@ -1,4 +1,4 @@
 interface:
   display_name: "Intel Arc Inference Optimization"
-  short_description: "Measure and tune LLM serving on Intel Arc GPUs"
-  default_prompt: "Use $intel-arc-inference to benchmark this model on my Intel GPU and test the largest measured bottleneck."
+  short_description: "Measure and tune LLM serving on Intel Arc B390/B60/B65/B70 GPUs"
+  default_prompt: "Use $intel-arc-inference: run arc_inventory.py, verify tensor dtypes and critical-rank bandwidth with rank_roofline.py, and run an ABBA experiment with exact token parity on the largest measured bottleneck."
