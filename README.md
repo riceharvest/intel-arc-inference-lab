@@ -59,10 +59,11 @@ Full patch notes, open review gates, and reproducer commands live in [docs/upstr
 Most agents bring NVIDIA CUDA habits to Intel GPUs — assuming NVLink scaling, trusting quant labels instead of real checkpoint dtypes, or mixing shader JIT warmup into TTFT. This skill encodes the exact workflow and hardware pitfalls we learned the hard way on **Arc B390 (Xe3 iGPU)** and **Arc Pro B60 / B65 / B70 (Xe2 Battlemage)**:
 
 - **Hardware & PCIe inventory script** (`scripts/arc_inventory.py`): reads Linux PCI sysfs (`0xb080–0xb086`, `0xe211`, `0xe222`, `0xe223`), render nodes, driver binding, NUMA node, and link width/speed without disturbing a running server.
-- **Critical-rank roofline calculator** (`scripts/rank_roofline.py`): computes real memory-time floors from the slowest rank's actual touched bytes and sustained bandwidth — not `4 × 608 GB/s` fantasy math.
-- **Hard guardrails & ABBA discipline**: forces tensor-dtype/scale-pointer verification before kernel edits, all-12-pair P2P verification on 4× B70, strict stock/candidate/candidate/stock runs, exact greedy token-ID parity, and both full-window + common-overlap concurrency reporting.
+- **Critical-rank & compute roofline calculator** (`scripts/rank_roofline.py`): computes real memory-time floors from the slowest rank's actual touched bytes and sustained bandwidth — plus optional Arithmetic Intensity, Ridge Point, and XMX/XVE compute-bound classification — not `4 × 608 GB/s` fantasy math.
+- **Xe2 occupancy estimator & CUDA translation guide** (`scripts/xe2_occupancy.py`, `references/xe2-cuda-mapping.md`): models verified Xe2-core geometry (8 SIMD16 XVEs, 64 sub-groups/core, 128/256 GRF modes, 128 KB SLM) and maps CUDA warps, Shared Memory, Tensor Cores, PTX, and NCCL to where each feature belongs on Intel Arc.
+- **Bottleneck decision tree, VTune playbook & ABBA discipline**: walks GPU-busy, Arithmetic Intensity, and VTune `XVE Active/Stall/Idle` / `L3 BW` / `XMX Busy` counters; forces tensor-dtype/scale-pointer verification before kernel edits, all-12-pair P2P verification on 4× B70, strict stock/candidate/candidate/stock runs, exact greedy token-ID parity, and both full-window + common-overlap concurrency reporting.
 
-Read the full skill: [SKILL.md](skills/intel-arc-inference/SKILL.md) · [Hardware profiles](skills/intel-arc-inference/references/hardware.md) · [Profiling & diagnosis](skills/intel-arc-inference/references/diagnosis.md)
+Read the full skill: [SKILL.md](skills/intel-arc-inference/SKILL.md) · [Hardware profiles](skills/intel-arc-inference/references/hardware.md) · [Xe2 ↔ CUDA mapping](skills/intel-arc-inference/references/xe2-cuda-mapping.md) · [Profiling & diagnosis](skills/intel-arc-inference/references/diagnosis.md) · [Xe2 architecture review](docs/xe2-architecture-review.md)
 
 ---
 
@@ -107,7 +108,7 @@ Bookmark this section if you run LLMs on **Arc Pro B70 / B65 / B60**. The Intel 
 
 ### Core drivers, conformance & sister labs
 
-- **Drivers & runtime:** [intel/compute-runtime](https://github.com/intel/compute-runtime) (Level Zero & OpenCL driver) · [oneapi-src/level-zero-tests](https://github.com/oneapi-src/level-zero-tests) · [intel/gpu-ai-skills](https://github.com/intel/gpu-ai-skills) (official Intel skills for PyTorch, vLLM-XPU & SGLang-XPU)
+- **Drivers, runtime & learning:** [intel/compute-runtime](https://github.com/intel/compute-runtime) (Level Zero & OpenCL driver) · [oneapi-src/level-zero-tests](https://github.com/oneapi-src/level-zero-tests) · [intel/gpu-ai-skills](https://github.com/intel/gpu-ai-skills) (official Intel skills for PyTorch, vLLM-XPU & SGLang-XPU) · [jonathanding/llm-learning](https://github.com/jonathanding/llm-learning) ([Intel iGPU / Xe2 inference learning path](https://jonathanding.github.io/llm-learning/en/paths/intel-igpu-inference/))
 - **Training & models on Arc:** [Intel Arc Training Lab](https://github.com/supernovae/intel-arc-training-lab) · [Kybern Model Lab](https://github.com/supernovae/model-lab) · [Kybern Workshop](https://github.com/supernovae/kybern-workshop)
 
 ---
@@ -116,6 +117,7 @@ Bookmark this section if you run LLMs on **Arc Pro B70 / B65 / B60**. The Intel 
 
 | Path | What's there |
 | --- | --- |
+| [`docs/xe2-architecture-review.md`](docs/xe2-architecture-review.md) | Fact-checked Xe2/Xe3 architecture review, quantified Xe2 ↔ CUDA mapping, Roofline & VTune playbook, and bottleneck decision tree |
 | [`docs/tensorfold-b70.md`](docs/tensorfold-b70.md) | Deep dive on Qwen4 FP8, cold prefill, all 5 native TFQ packs, native MTP, and open optimization targets |
 | [`docs/upstream.md`](docs/upstream.md) | Full PR-by-PR upstream tracker for TensorFold, Tessera, vLLM, and Kybern, plus defect-reporting norms |
 | [`docs/benchmarks.md`](docs/benchmarks.md) | Benchmark catalog, reproduction protocol, and the standalone Level Zero P2P collective probe |
