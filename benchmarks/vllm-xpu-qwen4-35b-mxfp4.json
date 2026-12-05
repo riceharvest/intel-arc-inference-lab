@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "id": "vllm-xpu-qwen4-35b-mxfp4",
+  "evidence": "source-backed",
+  "workload": "vLLM XPU Qwen4-35B-A3B-MXFP4-AutoRound with host-staged MXFP8 PLE",
+  "hardware": "1 Intel Arc Pro B70 Xe2, 32 GB GPU, Linux, vLLM XPU (torch 2.15.0+xpu, triton 3.9.0+xpu, vllm-xpu-kernels 0.1.17).",
+  "protocol": "Official intel-ai/Qwen4-35B-A3B-MXFP4-AutoRound checkpoint with language_model_only=True, max_model_len=2048, gpu_memory_utilization=0.88, engram_config={cpu_offload: true}. Batch 1, greedy, 128 output tokens after 1 warmup request (mean of 3 timed runs). Verified 32/32 greedy token-ID parity across eager, plain XPU Graph, and MTP k=2.",
+  "sources": [
+    "https://github.com/riceharvest/vllm/tree/feat/qwen4-exp-xpu",
+    "https://github.com/riceharvest/b70-cookbook/blob/main/docs/qwen4-35b-a3b.md"
+  ],
+  "limitations": [
+    "The ~21.1 GiB MXFP8 PLE table is offloaded to host RAM via Qwen4ExpPLEHostMemoryEmbedding.",
+    "Measured at concurrency=1, short prompt, 128 output tokens; multi-stream and long-context prefill/decode are not yet measured."
+  ],
+  "metrics": [
+    {
+      "name": "decode",
+      "config": "TP1 plain solo (XPU Graph, 128 output tokens, mean of 3)",
+      "value": 55.24,
+      "unit": "tok/s"
+    },
+    {
+      "name": "decode",
+      "config": "TP1 plain solo (XPU Graph, 128 output tokens, peak)",
+      "value": 55.32,
+      "unit": "tok/s"
+    },
+    {
+      "name": "decode",
+      "config": "TP1 MTP k=2 solo (FULL_DECODE_ONLY XPU Graph, 128 output tokens, mean of 3)",
+      "value": 73.44,
+      "unit": "tok/s"
+    },
+    {
+      "name": "decode",
+      "config": "TP1 MTP k=2 solo (FULL_DECODE_ONLY XPU Graph, 128 output tokens, peak)",
+      "value": 75.65,
+      "unit": "tok/s"
+    },
+    {
+      "name": "device memory",
+      "config": "TP1 plain solo (weights + runtime, 3.5 GiB KV)",
+      "value": 22.02,
+      "unit": "GiB"
+    },
+    {
+      "name": "device memory",
+      "config": "TP1 MTP k=2 solo (weights + runtime, 1.8 GiB KV)",
+      "value": 23.86,
+      "unit": "GiB"
+    }
+  ]
+}
