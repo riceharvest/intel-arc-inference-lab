@@ -8,7 +8,8 @@
   "sources": [
     "https://github.com/ashhart/TensorFold/issues/6488#issuecomment-7439132044",
     "https://github.com/supernovae/TensorFold/tree/faa77bd57f1f15388a825498d561cd823bea2e4a/docs/receipts/qwen4-b70-tfq/mtp",
-    "https://github.com/supernovae/TensorFold/tree/8f7ae24a3ac4367b38cb45ce595753324ebdc34f/docs/receipts/qwen4-b70-tfq/tuned"
+    "https://github.com/supernovae/TensorFold/tree/8f7ae24a3ac4367b38cb45ce595753324ebdc34f/docs/receipts/qwen4-b70-tfq/tuned",
+    "https://github.com/supernovae/TensorFold/pull/9"
   ],
   "limitations": [
     "The standard clients used short prompts and a 4096-token server capacity. The standalone context series used one synthetic sample per length.",
