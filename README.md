@@ -103,6 +103,7 @@ Bookmark this section if you run LLMs on **Arc Pro B70 / B65 / B60**. The Intel 
 | [**MikeCaldera/intel-arc-pro-b70-qwen38-vllm**](https://github.com/MikeCaldera/intel-arc-pro-b70-qwen38-vllm) | Reproducible Qwen3.8-27B GPTQ INT4 + MTP4 setup on B70 using vLLM XPU |
 | [**Hal9000AIML/arc-pro-b70-inference-setup-ubuntu-server**](https://github.com/Hal9000AIML/arc-pro-b70-inference-setup-ubuntu-server) | Automated Ubuntu Server setup scripts for multi-B70 vLLM tensor parallelism |
 | [**exzile/intel-arc-pro-fan-control**](https://github.com/exzile/intel-arc-pro-fan-control) | Linux fan curve, power limit, and clock control utility for Arc Pro B60/B70 |
+| [**riceharvest/b70-sram-superopt**](https://github.com/riceharvest/b70-sram-superopt) | Agent-ready B70/Xe2 kernel superopt harness: 4-target AOT ISA oracle, `<20s` scratch `.so` builder, paired ABAB runner, and L2-resident SRAM surrogate |
 
 ### Core drivers, conformance & sister labs
 
