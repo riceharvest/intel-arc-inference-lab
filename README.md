@@ -26,7 +26,7 @@ Qwen4 just dropped, so it's the main thing on the bench right now. On four 32 GB
 | **Native TFQ Ultra** + embedded MTP, 4 req (chat) | 80.3 tok/s | 72.4 tok/s | Known regression — actively profiling next |
 
 - **Proof & raw timings:** [16K FP8+DFlash2 receipt](https://github.com/supernovae/TensorFold/tree/728175a3ababc0e08c69ebfbc5dcf4dd6b4c14f6/docs/receipts/qwen4-b70-prefill) · [Full Qwen4 TP1/TP2/TP4 & TFQ breakdown](docs/tensorfold-b70.md)
-- **Where the code lives:** TensorFold `main` already merged the FP8 target, Engram, and shared decode ([PR #6424](https://github.com/ashhart/TensorFold/pull/6424), [PR #6426](https://github.com/ashhart/TensorFold/pull/6426)). The DFlash2 runtime sits on my fork ([PR #1](https://github.com/supernovae/TensorFold/pull/1)) while RadixArk clarifies the drafter weight license ([upstream thread](https://github.com/ashhart/TensorFold/issues/6376#issuecomment-7439570858)).
+- **Where the code lives:** TensorFold `main` already merged the FP8 target, Engram, and shared decode ([PR #6424](https://github.com/ashhart/TensorFold/pull/6424), [PR #6426](https://github.com/ashhart/TensorFold/pull/6426)). The DFlash2 runtime runs on my fork ([PR #1](https://github.com/supernovae/TensorFold/pull/1)). TensorFold cleared it for a source-only PR with a local drafter supplied by the user. [Upstream decision](https://github.com/ashhart/TensorFold/issues/6376#issuecomment-7440820748)
 - **Porting Qwen4 or DFlash2 to another Intel engine?** Tell me which engine and cards you're on — happy to test patches on the 4× B70 rig. [Ping me on X](https://x.com/byron_miller) or [open an issue](https://github.com/supernovae/intel-arc-inference-lab/issues/new).
 
 ---
@@ -38,7 +38,7 @@ We submit our Level Zero, Xe2 kernel, and multi-GPU work upstream instead of kee
 | Engine / Repo | Track | Headline result / scope | Status | Links |
 | --- | --- | --- | --- | --- |
 | **TensorFold** | Qwen4 FP8 target, Engram & shared decode | Native W8A16 reader (`TP2`/`TP4`), prefix reuse, 45/45 TP2=TP4 exact logits | **Merged** | [#6372](https://github.com/ashhart/TensorFold/pull/6372) · [#6423](https://github.com/ashhart/TensorFold/pull/6423) · [#6424](https://github.com/ashhart/TensorFold/pull/6424) · [#6426](https://github.com/ashhart/TensorFold/pull/6426) |
-| **TensorFold** | Qwen4 FP8 + external DFlash2 | 227.1 solo / 324.2 four-req tok/s @ 16K; peer drafting & wider verify | **Fork / License wait** | [Fork #1–#4](https://github.com/supernovae/TensorFold/pull/1) · [Discussion](https://github.com/ashhart/TensorFold/issues/6376#issuecomment-7439570858) |
+| **TensorFold** | Qwen4 FP8 + external DFlash2 | 227.1 solo / 324.2 four-req tok/s @ 16K; peer drafting & wider verify | **Fork / Source review cleared** | [Fork #1–#4](https://github.com/supernovae/TensorFold/pull/1) · [Discussion](https://github.com/ashhart/TensorFold/issues/6376#issuecomment-7439570858) |
 | **TensorFold** | Qwen4 FP8 long prefill (QSA + GDN) | Sharded sparse indexer + wider GDN grid: 65K TTFT 22.30 s → 20.25 s | **In review / Drafts** | [#6425](https://github.com/ashhart/TensorFold/pull/6425) · [#6432](https://github.com/ashhart/TensorFold/pull/6432) · [#6433](https://github.com/ashhart/TensorFold/pull/6433) · [#6434](https://github.com/ashhart/TensorFold/issues/6434) |
 | **TensorFold** | Qwen4 native TFQ (all 5 packs) | Ultra/Pro/Balanced/Compact/Micro on TP1/2/4; 165/165 exact parity | **In review (Ultra)** | [#6454](https://github.com/ashhart/TensorFold/pull/6454) · [All 5 PRs](docs/upstream.md#whats-upstream-for-qwen4-on-b70) |
 | **TensorFold** | Qwen4 TFQ faster kernels & native MTP | Paired prefill & expert decode speedups; MTP solo 32.3 → 55.9 tok/s | **Fork WIP** | [Prefill #7](https://github.com/supernovae/TensorFold/pull/7) · [Decode #8](https://github.com/supernovae/TensorFold/pull/8) · [MTP #9](https://github.com/supernovae/TensorFold/pull/9) |
@@ -59,10 +59,11 @@ Full patch notes, open review gates, and reproducer commands live in [docs/upstr
 Most agents bring NVIDIA CUDA habits to Intel GPUs — assuming NVLink scaling, trusting quant labels instead of real checkpoint dtypes, or mixing shader JIT warmup into TTFT. This skill encodes the exact workflow and hardware pitfalls we learned the hard way on **Arc B390 (Xe3 iGPU)** and **Arc Pro B60 / B65 / B70 (Xe2 Battlemage)**:
 
 - **Hardware & PCIe inventory script** (`scripts/arc_inventory.py`): reads Linux PCI sysfs (`0xb080–0xb086`, `0xe211`, `0xe222`, `0xe223`), render nodes, driver binding, NUMA node, and link width/speed without disturbing a running server.
-- **Critical-rank roofline calculator** (`scripts/rank_roofline.py`): computes real memory-time floors from the slowest rank's actual touched bytes and sustained bandwidth — not `4 × 608 GB/s` fantasy math.
-- **Hard guardrails & ABBA discipline**: forces tensor-dtype/scale-pointer verification before kernel edits, all-12-pair P2P verification on 4× B70, strict stock/candidate/candidate/stock runs, exact greedy token-ID parity, and both full-window + common-overlap concurrency reporting.
+- **Critical-rank & compute roofline calculator** (`scripts/rank_roofline.py`): computes real memory-time floors from the slowest rank's actual touched bytes and sustained bandwidth — plus optional Arithmetic Intensity, Ridge Point, and XMX/XVE compute-bound classification — not `4 × 608 GB/s` fantasy math.
+- **Xe2 occupancy estimator & CUDA translation guide** (`scripts/xe2_occupancy.py`, `references/xe2-cuda-mapping.md`): models verified Xe2-core geometry (8 SIMD16 XVEs, 64 sub-groups/core, 128/256 GRF modes, 128 KB SLM) and maps CUDA warps, Shared Memory, Tensor Cores, PTX, and NCCL to where each feature belongs on Intel Arc.
+- **Bottleneck decision tree, VTune playbook & ABBA discipline**: walks GPU-busy, Arithmetic Intensity, and VTune `XVE Active/Stall/Idle` / `L3 BW` / `XMX Busy` counters; forces tensor-dtype/scale-pointer verification before kernel edits, all-12-pair P2P verification on 4× B70, strict stock/candidate/candidate/stock runs, exact greedy token-ID parity, and both full-window + common-overlap concurrency reporting.
 
-Read the full skill: [SKILL.md](skills/intel-arc-inference/SKILL.md) · [Hardware profiles](skills/intel-arc-inference/references/hardware.md) · [Profiling & diagnosis](skills/intel-arc-inference/references/diagnosis.md)
+Read the full skill: [SKILL.md](skills/intel-arc-inference/SKILL.md) · [Hardware profiles](skills/intel-arc-inference/references/hardware.md) · [Xe2 ↔ CUDA mapping](skills/intel-arc-inference/references/xe2-cuda-mapping.md) · [Profiling & diagnosis](skills/intel-arc-inference/references/diagnosis.md) · [Xe2 architecture review](docs/xe2-architecture-review.md)
 
 ---
 
@@ -103,11 +104,12 @@ Bookmark this section if you run LLMs on **Arc Pro B70 / B65 / B60**. The Intel 
 | [**MikeCaldera/intel-arc-pro-b70-qwen38-vllm**](https://github.com/MikeCaldera/intel-arc-pro-b70-qwen38-vllm) | Reproducible Qwen3.8-27B GPTQ INT4 + MTP4 setup on B70 using vLLM XPU |
 | [**Hal9000AIML/arc-pro-b70-inference-setup-ubuntu-server**](https://github.com/Hal9000AIML/arc-pro-b70-inference-setup-ubuntu-server) | Automated Ubuntu Server setup scripts for multi-B70 vLLM tensor parallelism |
 | [**exzile/intel-arc-pro-fan-control**](https://github.com/exzile/intel-arc-pro-fan-control) | Linux fan curve, power limit, and clock control utility for Arc Pro B60/B70 |
+| [**riceharvest/b70-sram-superopt**](https://github.com/riceharvest/b70-sram-superopt) | Agent-ready B70/Xe2 kernel superopt harness: 4-target AOT ISA oracle, `<20s` scratch `.so` builder, paired ABAB runner, and L2-resident SRAM surrogate |
 | [**riceharvest/b70-cookbook**](https://github.com/riceharvest/b70-cookbook) | Single-B70 vLLM XPU recipes & ABBA receipts for Inkling-2-Mini (NVFP4/MXFP8, DSpark K=7, 128K/256K), Qwen3.8-27B, and Qwen3.6-35B-A3B |
 
 ### Core drivers, conformance & sister labs
 
-- **Drivers & runtime:** [intel/compute-runtime](https://github.com/intel/compute-runtime) (Level Zero & OpenCL driver) · [oneapi-src/level-zero-tests](https://github.com/oneapi-src/level-zero-tests) · [intel/gpu-ai-skills](https://github.com/intel/gpu-ai-skills) (official Intel skills for PyTorch, vLLM-XPU & SGLang-XPU)
+- **Drivers, runtime & learning:** [intel/compute-runtime](https://github.com/intel/compute-runtime) (Level Zero & OpenCL driver) · [oneapi-src/level-zero-tests](https://github.com/oneapi-src/level-zero-tests) · [intel/gpu-ai-skills](https://github.com/intel/gpu-ai-skills) (official Intel skills for PyTorch, vLLM-XPU & SGLang-XPU) · [jonathanding/llm-learning](https://github.com/jonathanding/llm-learning) ([Intel iGPU / Xe2 inference learning path](https://jonathanding.github.io/llm-learning/en/paths/intel-igpu-inference/))
 - **Training & models on Arc:** [Intel Arc Training Lab](https://github.com/supernovae/intel-arc-training-lab) · [Kybern Model Lab](https://github.com/supernovae/model-lab) · [Kybern Workshop](https://github.com/supernovae/kybern-workshop)
 
 ---
@@ -116,6 +118,7 @@ Bookmark this section if you run LLMs on **Arc Pro B70 / B65 / B60**. The Intel 
 
 | Path | What's there |
 | --- | --- |
+| [`docs/xe2-architecture-review.md`](docs/xe2-architecture-review.md) | Fact-checked Xe2/Xe3 architecture review, quantified Xe2 ↔ CUDA mapping, Roofline & VTune playbook, and bottleneck decision tree |
 | [`docs/tensorfold-b70.md`](docs/tensorfold-b70.md) | Deep dive on Qwen4 FP8, cold prefill, all 5 native TFQ packs, native MTP, and open optimization targets |
 | [`docs/upstream.md`](docs/upstream.md) | Full PR-by-PR upstream tracker for TensorFold, Tessera, vLLM, and Kybern, plus defect-reporting norms |
 | [`docs/benchmarks.md`](docs/benchmarks.md) | Benchmark catalog, reproduction protocol, and the standalone Level Zero P2P collective probe |
